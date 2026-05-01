@@ -16,17 +16,9 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { useLang } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
 
-const RESOURCES = [
-  { tagKey: "SUBSTACK", titleKey: "Memory Shortage Analysis", descKey: "In-depth research on HBM supply dynamics and AI infrastructure constraints.", url: "https://dram.gold" },
-  { tagKey: "PODCAST", titleKey: "The DRAM Episode", descKey: "Audio breakdown of the memory economics argument.", url: "https://dram.gold" },
-  { tagKey: "BOOK", titleKey: "The NVIDIA Innovator's Dilemma", descKey: "The full operational autopsy of the $5 trillion AI compute empire.", url: "https://dram.gold" },
-  { tagKey: "ESSAY", titleKey: "The Token Standard", descKey: "What comes after NVIDIA — the AI token as the next reserve currency.", url: "https://dram.gold" },
-  { tagKey: "X / TWITTER", titleKey: "@solodkiy_slava", descKey: "Real-time analysis and updates on AI infrastructure.", url: "https://twitter.com" },
-  { tagKey: "LINKEDIN", titleKey: "Slava Solodkiy", descKey: "Professional network and long-form posts.", url: "https://linkedin.com" },
-];
-
 function ResourceCard({ tag, title, desc, url, delay }: { tag: string; title: string; desc: string; url: string; delay: number }) {
   const colors = useColors();
+  const { t } = useLang();
   const opacity = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(16)).current;
 
@@ -48,7 +40,7 @@ function ResourceCard({ tag, title, desc, url, delay }: { tag: string; title: st
             <Text style={[styles.resourceTag, { color: pressed ? colors.lime : colors.orange }]}>{tag}</Text>
             <Text style={[styles.resourceTitle, { color: pressed ? colors.cream : colors.ink }]}>{title}</Text>
             <Text style={[styles.resourceDesc, { color: pressed ? "#c4bca8" : colors.graphite }]}>{desc}</Text>
-            <Text style={[styles.resourceArrow, { color: pressed ? colors.lime : colors.graphite }]}>→ OPEN</Text>
+            <Text style={[styles.resourceArrow, { color: pressed ? colors.lime : colors.graphite }]}>→ {t.dram.open}</Text>
           </>
         )}
       </Pressable>
@@ -62,6 +54,15 @@ export default function DramScreen() {
   const { t } = useLang();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
+
+  const resources = [
+    { tag: t.dram.res1Tag, title: t.dram.res1Title, desc: t.dram.res1Desc, url: "https://dram.gold" },
+    { tag: t.dram.res2Tag, title: t.dram.res2Title, desc: t.dram.res2Desc, url: "https://dram.gold" },
+    { tag: t.dram.res3Tag, title: t.dram.res3Title, desc: t.dram.res3Desc, url: "https://dram.gold" },
+    { tag: t.dram.res4Tag, title: t.dram.res4Title, desc: t.dram.res4Desc, url: "https://dram.gold" },
+    { tag: t.dram.res5Tag, title: t.dram.res5Title, desc: t.dram.res5Desc, url: "https://twitter.com" },
+    { tag: t.dram.res6Tag, title: t.dram.res6Title, desc: t.dram.res6Desc, url: "https://linkedin.com" },
+  ];
 
   return (
     <View style={[styles.root, { backgroundColor: colors.cream }]}>
@@ -80,8 +81,8 @@ export default function DramScreen() {
           <GlitchLoop text={t.dram.title} style={[styles.heroTitle, { color: colors.gold }]} />
           <Text style={[styles.heroSubtitle, { color: colors.graphite }]}>{t.dram.subtitle}</Text>
           <View style={[styles.metaRow, { borderTopColor: colors.border }]}>
-            <Text style={[styles.metaItem, { color: colors.graphite }]}>BY <Text style={{ color: colors.ink }}>SLAVA SOLODKIY</Text></Text>
-            <Text style={[styles.metaItem, { color: colors.graphite }]}>READ <Text style={{ color: colors.ink }}>12 MIN</Text></Text>
+            <Text style={[styles.metaItem, { color: colors.graphite }]}>{t.dram.metaBy} <Text style={{ color: colors.ink }}>SLAVA SOLODKIY</Text></Text>
+            <Text style={[styles.metaItem, { color: colors.graphite }]}>{t.dram.metaRead} <Text style={{ color: colors.ink }}>{t.dram.metaReadTime}</Text></Text>
           </View>
         </View>
 
@@ -113,9 +114,9 @@ export default function DramScreen() {
 
           <View style={[styles.statBlock, { borderColor: colors.border }]}>
             {[
-              { label: "2023", value: "Chips", ctx: "Hopper / Blackwell supply" },
-              { label: "2024", value: "Power", ctx: "Energy bottleneck" },
-              { label: "2025", value: "Memory", ctx: "DRAM / HBM shortage" },
+              { label: "2023", value: t.dram.timeline2023Val, ctx: t.dram.timeline2023Ctx },
+              { label: "2024", value: t.dram.timeline2024Val, ctx: t.dram.timeline2024Ctx },
+              { label: "2025", value: t.dram.timeline2025Val, ctx: t.dram.timeline2025Ctx },
             ].map((item) => (
               <View key={item.label} style={styles.statBlockItem}>
                 <Text style={[styles.statBlockYear, { color: colors.orange }]}>{item.label}</Text>
@@ -128,8 +129,8 @@ export default function DramScreen() {
 
         <View style={[styles.resourcesSection, { borderTopColor: colors.border }]}>
           <Text style={[styles.resourcesTitle, { color: colors.graphite }]}>{t.dram.resourcesTitle}</Text>
-          {RESOURCES.map((r, i) => (
-            <ResourceCard key={r.tagKey} tag={r.tagKey} title={r.titleKey} desc={r.descKey} url={r.url} delay={i * 80} />
+          {resources.map((r, i) => (
+            <ResourceCard key={i} tag={r.tag} title={r.title} desc={r.desc} url={r.url} delay={i * 80} />
           ))}
         </View>
       </ScrollView>

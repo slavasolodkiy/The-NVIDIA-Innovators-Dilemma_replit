@@ -20,18 +20,42 @@ import { useColors } from "@/hooks/useColors";
 
 const { width } = Dimensions.get("window");
 
+function NewsTicker({ text }: { text: string }) {
+  const colors = useColors();
+  const tickerWidth = text.length * 8.5;
+  const translateX = useRef(new Animated.Value(width)).current;
+
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.timing(translateX, {
+        toValue: -tickerWidth,
+        duration: tickerWidth * 28,
+        useNativeDriver: true,
+      })
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [text]);
+
+  return (
+    <View style={[styles.ticker, { borderTopColor: colors.border, borderBottomColor: colors.border, backgroundColor: colors.ink }]}>
+      <Text style={[styles.tickerLabel, { color: colors.orange }]}>LIVE</Text>
+      <View style={{ flex: 1, overflow: "hidden" }}>
+        <Animated.Text
+          style={[styles.tickerText, { color: colors.lime, transform: [{ translateX }] }]}
+          numberOfLines={1}
+        >
+          {text}
+        </Animated.Text>
+      </View>
+    </View>
+  );
+}
+
 function StatCard({
-  label,
-  value,
-  ctx,
-  accent,
-  delay,
+  label, value, ctx, accent, delay,
 }: {
-  label: string;
-  value: string;
-  ctx: string;
-  accent?: boolean;
-  delay: number;
+  label: string; value: string; ctx: string; accent?: boolean; delay: number;
 }) {
   const colors = useColors();
   const translateY = useRef(new Animated.Value(20)).current;
@@ -54,17 +78,9 @@ function StatCard({
 }
 
 function ContentTile({
-  label,
-  title,
-  icon,
-  onPress,
-  delay,
+  label, title, icon, onPress, delay, access,
 }: {
-  label: string;
-  title: string;
-  icon: keyof typeof Feather.glyphMap;
-  onPress: () => void;
-  delay: number;
+  label: string; title: string; icon: keyof typeof Feather.glyphMap; onPress: () => void; delay: number; access: string;
 }) {
   const colors = useColors();
   const scale = useRef(new Animated.Value(0.95)).current;
@@ -90,7 +106,7 @@ function ContentTile({
               <Feather name={icon} size={20} color={pressed ? colors.ink : colors.cream} />
             </View>
             <Text style={[styles.tileTitle, { color: pressed ? colors.cream : colors.ink }]} numberOfLines={2}>{title}</Text>
-            <Text style={[styles.tileArrow, { color: pressed ? colors.lime : colors.graphite }]}>→ ACCESS</Text>
+            <Text style={[styles.tileArrow, { color: pressed ? colors.lime : colors.graphite }]}>→ {access}</Text>
           </>
         )}
       </Pressable>
@@ -125,16 +141,11 @@ export default function HomeScreen() {
         </Animated.View>
 
         <View style={styles.hero}>
-          <GlitchLoop
-            text={t.home.title}
-            style={[styles.heroTitle, { color: colors.gold }]}
-          />
-          <GlitchText
-            text={t.home.subtitle}
-            style={[styles.heroSubtitle, { color: colors.graphite }]}
-            speed={30}
-          />
+          <GlitchLoop text={t.home.title} style={[styles.heroTitle, { color: colors.gold }]} />
+          <GlitchText text={t.home.subtitle} style={[styles.heroSubtitle, { color: colors.graphite }]} speed={30} />
         </View>
+
+        <NewsTicker text={t.home.ticker} />
 
         <View style={styles.statsGrid}>
           <StatCard label={t.home.statNvidiaMargin} value={t.home.statNvidiaMarginVal} ctx={t.home.statNvidiaMarginCtx} accent delay={300} />
@@ -148,33 +159,15 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.tilesRow}>
-          <ContentTile
-            label={t.tabs.book}
-            title={t.home.bookTeaser}
-            icon="book-open"
-            onPress={() => router.push("/(tabs)/book")}
-            delay={700}
-          />
-          <ContentTile
-            label={t.tabs.dram}
-            title={t.home.dramTeaser}
-            icon="cpu"
-            onPress={() => router.push("/(tabs)/dram")}
-            delay={800}
-          />
-          <ContentTile
-            label={t.tabs.quiz}
-            title={t.home.quizTeaser}
-            icon="zap"
-            onPress={() => router.push("/(tabs)/quiz")}
-            delay={900}
-          />
+          <ContentTile label={t.tabs.book} title={t.home.bookTeaser} icon="book-open" onPress={() => router.push("/(tabs)/book")} delay={700} access={t.home.access} />
+          <ContentTile label={t.tabs.dram} title={t.home.dramTeaser} icon="cpu" onPress={() => router.push("/(tabs)/dram")} delay={800} access={t.home.access} />
+          <ContentTile label={t.tabs.quiz} title={t.home.quizTeaser} icon="zap" onPress={() => router.push("/(tabs)/quiz")} delay={900} access={t.home.access} />
         </View>
 
         <View style={[styles.ctaBanner, { backgroundColor: colors.ink }]}>
           <Text style={[styles.ctaTag, { color: colors.orange }]}>// DRAM.GOLD</Text>
           <Text style={[styles.ctaTitle, { color: colors.cream }]}>solodkiy.cv</Text>
-          <Text style={[styles.ctaBody, { color: "#c4bca8" }]}>APRIL 2026 · STRATEGIC ANALYSIS</Text>
+          <Text style={[styles.ctaBody, { color: "#c4bca8" }]}>{t.home.ctaAnalysis}</Text>
         </View>
       </ScrollView>
     </View>
@@ -185,9 +178,12 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   header: { paddingHorizontal: 20, marginBottom: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   headerTag: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 2, textTransform: "uppercase" },
-  hero: { paddingHorizontal: 20, paddingBottom: 24, borderBottomWidth: 1, borderColor: "#181818", marginBottom: 16 },
+  hero: { paddingHorizontal: 20, paddingBottom: 24, borderBottomWidth: 1, borderColor: "#181818", marginBottom: 0 },
   heroTitle: { fontFamily: "Inter_700Bold", fontSize: 52, lineHeight: 52, letterSpacing: -1, textTransform: "uppercase", marginBottom: 12 },
   heroSubtitle: { fontFamily: "Inter_400Regular", fontSize: 13, lineHeight: 18, letterSpacing: 1, textTransform: "uppercase" },
+  ticker: { flexDirection: "row", alignItems: "center", paddingVertical: 8, borderTopWidth: 1, borderBottomWidth: 1, marginBottom: 16, overflow: "hidden" },
+  tickerLabel: { fontFamily: "Inter_700Bold", fontSize: 8, letterSpacing: 2, paddingHorizontal: 10, textTransform: "uppercase" },
+  tickerText: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 1.5, textTransform: "uppercase" },
   statsGrid: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 16, gap: 2, marginBottom: 16 },
   statCard: { width: (width - 36) / 2, borderWidth: 1, padding: 16, backgroundColor: "#F0E8D5" },
   statKey: { fontFamily: "Inter_500Medium", fontSize: 9, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 8 },

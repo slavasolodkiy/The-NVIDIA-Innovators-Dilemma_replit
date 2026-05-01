@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import React, { useState } from "react";
+import React from "react";
 import {
   Alert,
   Linking,
@@ -24,11 +24,9 @@ const LEADERBOARD_KEY = "@dram_quiz_leaderboard_v2";
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const colors = useColors();
-  const { t, lang } = useLang();
+  const { t, lang, setLang } = useLang();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
-
-  const currentLang = languageOptions.find((l) => l.code === lang);
 
   const clearScores = () => {
     Alert.alert(
@@ -63,15 +61,31 @@ export default function SettingsScreen() {
         </View>
 
         <View style={[styles.section, { borderTopColor: colors.border }]}>
-          <Text style={[styles.sectionLabel, { color: colors.graphite }]}>{t.settings.language}</Text>
-          <View style={[styles.settingRow, { borderColor: colors.border }]}>
-            <Text style={styles.langFlag}>{currentLang?.flag}</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.settingRowTitle, { color: colors.ink }]}>{currentLang?.nativeName}</Text>
-              <Text style={[styles.settingRowSub, { color: colors.graphite }]}>{currentLang?.name}</Text>
-            </View>
-            <Text style={[styles.settingRowSub, { color: colors.orange }]}>USE TOP-RIGHT →</Text>
-          </View>
+          <Text style={[styles.sectionLabel, { color: colors.graphite }]}>{t.settings.changeLanguage}</Text>
+          {languageOptions.map((opt) => {
+            const isActive = opt.code === lang;
+            return (
+              <Pressable
+                key={opt.code}
+                onPress={() => setLang(opt.code as LangCode)}
+                style={({ pressed }) => [
+                  styles.langRow,
+                  { borderColor: colors.border, backgroundColor: isActive ? colors.ink : pressed ? colors.card : colors.cream },
+                ]}
+              >
+                {({ pressed }) => (
+                  <>
+                    <Text style={styles.langFlag}>{opt.flag}</Text>
+                    <View style={{ flex: 1, paddingLeft: 12 }}>
+                      <Text style={[styles.langNative, { color: isActive ? colors.cream : pressed ? colors.ink : colors.ink }]}>{opt.nativeName}</Text>
+                      <Text style={[styles.langName, { color: isActive ? colors.lime : colors.graphite }]}>{opt.name}</Text>
+                    </View>
+                    {isActive && <Feather name="check" size={16} color={colors.lime} />}
+                  </>
+                )}
+              </Pressable>
+            );
+          })}
         </View>
 
         <View style={[styles.section, { borderTopColor: colors.border }]}>
@@ -124,7 +138,7 @@ export default function SettingsScreen() {
         </View>
 
         <View style={[styles.section, { borderTopColor: colors.border }]}>
-          <Text style={[styles.sectionLabel, { color: colors.graphite }]}>// DATA</Text>
+          <Text style={[styles.sectionLabel, { color: colors.graphite }]}>{t.settings.dataSection}</Text>
           <Pressable
             onPress={clearScores}
             style={({ pressed }) => [styles.settingRow, { borderColor: colors.border, backgroundColor: pressed ? "#ef4444" : colors.cream }]}
@@ -159,10 +173,13 @@ const styles = StyleSheet.create({
   heroTitle: { fontFamily: "Inter_700Bold", fontSize: 40, lineHeight: 40, letterSpacing: -1, textTransform: "uppercase" },
   section: { borderTopWidth: 1, paddingTop: 0 },
   sectionLabel: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 2, textTransform: "uppercase", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
+  langRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: 1 },
+  langFlag: { fontSize: 22, width: 32 },
+  langNative: { fontFamily: "Inter_700Bold", fontSize: 15, letterSpacing: -0.2 },
+  langName: { fontFamily: "Inter_400Regular", fontSize: 10, letterSpacing: 0.8, textTransform: "uppercase", marginTop: 2 },
   settingRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1 },
   settingRowTitle: { fontFamily: "Inter_700Bold", fontSize: 15, letterSpacing: -0.2 },
   settingRowSub: { fontFamily: "Inter_400Regular", fontSize: 10, letterSpacing: 0.8, textTransform: "uppercase", marginTop: 2 },
   footer: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 16, borderTopWidth: 1, gap: 4, marginTop: 16 },
   footerText: { fontFamily: "Inter_400Regular", fontSize: 9, letterSpacing: 1, textTransform: "uppercase" },
-  langFlag: { fontSize: 24, width: 36 },
 });

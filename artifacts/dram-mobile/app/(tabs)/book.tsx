@@ -56,6 +56,14 @@ export default function BookScreen() {
     { num: "P5", title: t.book.pillar5Title, body: t.book.pillar5Body, badge: t.book.pillar5Badge },
   ];
 
+  const studyQA = [
+    { q: t.book.sgQ1, a: t.book.sgA1 },
+    { q: t.book.sgQ2, a: t.book.sgA2 },
+    { q: t.book.sgQ3, a: t.book.sgA3 },
+    { q: t.book.sgQ4, a: t.book.sgA4 },
+    { q: t.book.sgQ5, a: t.book.sgA5 },
+  ];
+
   return (
     <View style={[styles.root, { backgroundColor: colors.cream }]}>
       <ScanlineOverlay />
@@ -73,9 +81,9 @@ export default function BookScreen() {
           <GlitchText text={t.book.title} style={[styles.heroTitle, { color: colors.ink }]} speed={25} />
           <Text style={[styles.heroSubtitle, { color: colors.graphite }]}>{t.book.subtitle}</Text>
           <View style={[styles.metaRow, { borderTopColor: colors.border }]}>
-            <Text style={[styles.metaItem, { color: colors.graphite }]}>BY <Text style={{ color: colors.ink }}>{t.book.author}</Text></Text>
-            <Text style={[styles.metaItem, { color: colors.graphite }]}>APR <Text style={{ color: colors.ink }}>2026</Text></Text>
-            <Text style={[styles.metaItem, { color: colors.graphite }]}>PAGES <Text style={{ color: colors.ink }}>300+</Text></Text>
+            <Text style={[styles.metaItem, { color: colors.graphite }]}>{t.book.metaBy} <Text style={{ color: colors.ink }}>{t.book.author}</Text></Text>
+            <Text style={[styles.metaItem, { color: colors.graphite }]}>{t.book.metaApr} <Text style={{ color: colors.ink }}>2026</Text></Text>
+            <Text style={[styles.metaItem, { color: colors.graphite }]}>{t.book.metaPages} <Text style={{ color: colors.ink }}>300+</Text></Text>
           </View>
         </View>
 
@@ -99,7 +107,23 @@ export default function BookScreen() {
             <Text style={[styles.bodyText, { color: colors.ink }]}>{t.book.ironicBody3}</Text>
           </CollapseSection>
 
-          <CollapseSection title={t.book.disruptions} tag="◆ DISRUPTION VECTORS">
+          <CollapseSection title={t.book.briefingTitle} tag={`◆ ${t.book.briefing}`}>
+            <View style={[styles.clsRow, { borderColor: colors.border }]}>
+              <Text style={[styles.clsText, { color: colors.orange }]}>{t.book.briefingCls}</Text>
+            </View>
+            {[
+              { label: t.book.briefingP1, body: t.book.briefingP1Body },
+              { label: t.book.briefingP2, body: t.book.briefingP2Body },
+              { label: t.book.briefingP3, body: t.book.briefingP3Body },
+            ].map((pt) => (
+              <View key={pt.label} style={[styles.briefingPoint, { borderLeftColor: colors.gold }]}>
+                <Text style={[styles.briefingLabel, { color: colors.gold }]}>{pt.label}</Text>
+                <Text style={[styles.briefingBody, { color: colors.ink }]}>{pt.body}</Text>
+              </View>
+            ))}
+          </CollapseSection>
+
+          <CollapseSection title={t.book.disruptions} tag={t.book.disruptionsTag}>
             {disruptions.map((d) => (
               <View key={d.num} style={[styles.crackCard, { borderColor: colors.border }]}>
                 <Text style={[styles.crackNum, { color: colors.orange }]}>{t.book.disruptionLabel} {d.num}</Text>
@@ -112,7 +136,7 @@ export default function BookScreen() {
             ))}
           </CollapseSection>
 
-          <CollapseSection title={t.book.pillars} tag="◆ FIVE PILLARS">
+          <CollapseSection title={t.book.pillars} tag={t.book.pillarsTag}>
             {pillars.map((p) => (
               <View key={p.num} style={[styles.pillarCard, { backgroundColor: colors.ink }]}>
                 <View style={styles.pillarHeader}>
@@ -129,7 +153,18 @@ export default function BookScreen() {
             ))}
           </CollapseSection>
 
-          <CollapseSection title={t.settings.bookLinks} tag="◆ PURCHASE">
+          <CollapseSection title={t.book.sgTitle} tag={`◆ ${t.book.studyGuide}`}>
+            <Text style={[styles.sgNote, { color: colors.orange }]}>{t.book.sgNote}</Text>
+            {studyQA.map((item, i) => (
+              <View key={i} style={[styles.sgCard, { borderColor: colors.border }]}>
+                <Text style={[styles.sgQ, { color: colors.ink }]}>Q{i + 1}. {item.q}</Text>
+                <View style={[styles.sgDivider, { backgroundColor: colors.orange }]} />
+                <Text style={[styles.sgA, { color: colors.graphite }]}>{item.a}</Text>
+              </View>
+            ))}
+          </CollapseSection>
+
+          <CollapseSection title={t.settings.bookLinks} tag={t.book.purchaseTag}>
             {[
               { name: "Amazon US", region: "United States", url: "https://amazon.com/dp/B0GCZA70NY" },
               { name: "Amazon UK", region: "United Kingdom", url: "https://amazon.co.uk" },
@@ -139,7 +174,7 @@ export default function BookScreen() {
               <View key={store.name} style={[styles.storeCard, { borderColor: colors.border }]}>
                 <Text style={[styles.storeName, { color: colors.ink }]}>{store.name}</Text>
                 <Text style={[styles.storeRegion, { color: colors.graphite }]}>{store.region}</Text>
-                <Text style={[styles.storeArrow, { color: colors.orange }]}>→ {t.settings.amazon.includes("AMAZON") ? "BUY NOW" : t.settings.amazon}</Text>
+                <Text style={[styles.storeArrow, { color: colors.orange }]}>→ {t.book.buyNow}</Text>
               </View>
             ))}
           </CollapseSection>
@@ -167,6 +202,11 @@ const styles = StyleSheet.create({
   pullQuote: { borderLeftWidth: 4, paddingLeft: 16, marginVertical: 12 },
   pullText: { fontFamily: "Inter_700Bold", fontSize: 15, lineHeight: 22, fontStyle: "italic" },
   ironicTag: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 12 },
+  clsRow: { borderWidth: 1, padding: 10, marginBottom: 12 },
+  clsText: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 2, textTransform: "uppercase" },
+  briefingPoint: { borderLeftWidth: 3, paddingLeft: 14, marginBottom: 14 },
+  briefingLabel: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 6 },
+  briefingBody: { fontFamily: "Inter_400Regular", fontSize: 13, lineHeight: 20 },
   crackCard: { borderWidth: 1, padding: 16, marginBottom: 8 },
   crackNum: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 6 },
   crackTitle: { fontFamily: "Inter_700Bold", fontSize: 16, letterSpacing: -0.3, marginBottom: 8 },
@@ -181,6 +221,11 @@ const styles = StyleSheet.create({
   pillarBadgeText: { fontFamily: "Inter_700Bold", fontSize: 8, letterSpacing: 1 },
   pillarTitle: { fontFamily: "Inter_700Bold", fontSize: 18, letterSpacing: -0.3, marginBottom: 8 },
   pillarBody: { fontFamily: "Inter_400Regular", fontSize: 12, lineHeight: 18 },
+  sgNote: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 2, textTransform: "uppercase", marginBottom: 12 },
+  sgCard: { borderWidth: 1, padding: 16, marginBottom: 8 },
+  sgQ: { fontFamily: "Inter_700Bold", fontSize: 13, lineHeight: 19, marginBottom: 10 },
+  sgDivider: { height: 2, width: 24, marginBottom: 10 },
+  sgA: { fontFamily: "Inter_400Regular", fontSize: 12, lineHeight: 18 },
   storeCard: { borderWidth: 1, padding: 16, marginBottom: 8 },
   storeName: { fontFamily: "Inter_700Bold", fontSize: 18, letterSpacing: -0.3, marginBottom: 4 },
   storeRegion: { fontFamily: "Inter_400Regular", fontSize: 10, letterSpacing: 1, textTransform: "uppercase", marginBottom: 12 },

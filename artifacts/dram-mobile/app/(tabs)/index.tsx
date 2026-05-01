@@ -14,6 +14,7 @@ import { router } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { GlitchText, GlitchLoop } from "@/components/GlitchText";
 import { ScanlineOverlay } from "@/components/ScanlineOverlay";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { useLang } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -120,6 +121,7 @@ export default function HomeScreen() {
       >
         <Animated.View style={[styles.header, { opacity: headerOpacity }]}>
           <Text style={[styles.headerTag, { color: colors.orange }]}>{t.home.tag}</Text>
+          <LanguageToggle />
         </Animated.View>
 
         <View style={styles.hero}>
@@ -181,7 +183,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { paddingHorizontal: 20, marginBottom: 8 },
+  header: { paddingHorizontal: 20, marginBottom: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   headerTag: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 2, textTransform: "uppercase" },
   hero: { paddingHorizontal: 20, paddingBottom: 24, borderBottomWidth: 1, borderColor: "#181818", marginBottom: 16 },
   heroTitle: { fontFamily: "Inter_700Bold", fontSize: 52, lineHeight: 52, letterSpacing: -1, textTransform: "uppercase", marginBottom: 12 },

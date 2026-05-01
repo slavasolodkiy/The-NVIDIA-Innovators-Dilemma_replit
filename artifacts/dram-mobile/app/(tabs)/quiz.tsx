@@ -16,18 +16,48 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { GlitchText } from "@/components/GlitchText";
 import { ScanlineOverlay } from "@/components/ScanlineOverlay";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { quizQuestions } from "@/constants/quizData";
 import { useLang } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
 
-const HIGH_SCORE_KEY = "@dram_quiz_highscore";
-const { width } = Dimensions.get("window");
+const LEADERBOARD_KEY = "@dram_quiz_leaderboard_v2";
 
-type Phase = "start" | "question" | "result" | "finish";
+interface ScoreEntry {
+  score: number;
+  total: number;
+  timestamp: number;
+  pct: number;
+}
+
+async function saveScore(entry: ScoreEntry) {
+  try {
+    const stored = await AsyncStorage.getItem(LEADERBOARD_KEY);
+    const existing: ScoreEntry[] = stored ? JSON.parse(stored) : [];
+    const updated = [entry, ...existing].slice(0, 10);
+    await AsyncStorage.setItem(LEADERBOARD_KEY, JSON.stringify(updated));
+  } catch {}
+}
+
+async function loadLeaderboard(): Promise<ScoreEntry[]> {
+  try {
+    const stored = await AsyncStorage.getItem(LEADERBOARD_KEY);
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+}
+
+function formatDate(ts: number): string {
+  const d = new Date(ts);
+  return `${d.getDate().toString().padStart(2, "0")}.${(d.getMonth() + 1).toString().padStart(2, "0")}.${d.getFullYear()}`;
+}
 
 function shuffle<T>(arr: T[]): T[] {
   return [...arr].sort(() => Math.random() - 0.5);
 }
+
+type Phase = "start" | "question" | "finish";
 
 export default function QuizScreen() {
   const insets = useSafeAreaInsets();
@@ -42,16 +72,15 @@ export default function QuizScreen() {
   const [selected, setSelected] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
-  const [highScore, setHighScore] = useState(0);
+  const [leaderboard, setLeaderboard] = useState<ScoreEntry[]>([]);
+  const [finishedScore, setFinishedScore] = useState(0);
 
   const feedbackOpacity = useRef(new Animated.Value(0)).current;
   const shakeAnim = useRef(new Animated.Value(0)).current;
   const progressAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    AsyncStorage.getItem(HIGH_SCORE_KEY).then((v) => {
-      if (v) setHighScore(parseInt(v, 10));
-    });
+    loadLeaderboard().then(setLeaderboard);
   }, []);
 
   const startQuiz = () => {
@@ -62,7 +91,7 @@ export default function QuizScreen() {
     setScore(0);
     setStreak(0);
     setPhase("question");
-    Animated.timing(progressAnim, { toValue: 0, duration: 0, useNativeDriver: false }).start();
+    progressAnim.setValue(0);
   };
 
   const handleAnswer = useCallback(async (idx: number) => {
@@ -90,15 +119,16 @@ export default function QuizScreen() {
     Animated.sequence([
       Animated.timing(feedbackOpacity, { toValue: 1, duration: 200, useNativeDriver: true }),
       Animated.delay(1200),
-    ]).start(() => {
+    ]).start(async () => {
       feedbackOpacity.setValue(0);
       setSelected(null);
+      const newScore = correct ? score + 1 : score;
       if (currentIndex + 1 >= questions.length) {
-        const finalScore = correct ? score + 1 : score;
-        if (finalScore > highScore) {
-          setHighScore(finalScore);
-          AsyncStorage.setItem(HIGH_SCORE_KEY, String(finalScore));
-        }
+        const entry: ScoreEntry = { score: newScore, total: questions.length, timestamp: Date.now(), pct: newScore / questions.length };
+        await saveScore(entry);
+        const updated = await loadLeaderboard();
+        setLeaderboard(updated);
+        setFinishedScore(newScore);
         setPhase("finish");
       } else {
         setCurrentIndex((i) => i + 1);
@@ -109,34 +139,39 @@ export default function QuizScreen() {
         }).start();
       }
     });
-  }, [selected, questions, currentIndex, score, highScore]);
+  }, [selected, questions, currentIndex, score]);
 
   const current = questions[currentIndex];
   const isCorrect = selected !== null && selected === current?.correctIndex;
   const isWrong = selected !== null && selected !== current?.correctIndex;
-  const pct = score / questions.length;
+  const pct = finishedScore / questions.length;
 
   let performanceLabel = t.quiz.keepPracticing;
   if (pct >= 0.85) performanceLabel = t.quiz.excellent;
   else if (pct >= 0.6) performanceLabel = t.quiz.good;
 
+  const topScore = leaderboard.length > 0 ? Math.max(...leaderboard.map((e) => e.score)) : 0;
+
   if (phase === "start") {
     return (
       <View style={[styles.root, { backgroundColor: colors.cream }]}>
         <ScanlineOverlay />
-        <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: topPad + 16, paddingBottom: bottomPad + 100 }} showsVerticalScrollIndicator={false}>
-          <View style={styles.startContainer}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: topPad + 8, paddingBottom: bottomPad + 100 }} showsVerticalScrollIndicator={false}>
+          <View style={[styles.startPageHeader]}>
             <Text style={[styles.tag, { color: colors.orange }]}>{t.quiz.tag}</Text>
+            <LanguageToggle />
+          </View>
+          <View style={styles.startContainer}>
             <GlitchText text={t.quiz.title} style={[styles.startTitle, { color: colors.ink }]} speed={20} />
             <Text style={[styles.startSubtitle, { color: colors.graphite }]}>{t.quiz.subtitle}</Text>
 
             <View style={[styles.startStats, { borderColor: colors.border }]}>
-              <View style={[styles.startStat, { borderRightColor: colors.border }]}>
-                <Text style={[styles.startStatVal, { color: colors.orange }]}>{questions.length}</Text>
+              <View style={[styles.startStat, { borderRightWidth: 1, borderRightColor: colors.border }]}>
+                <Text style={[styles.startStatVal, { color: colors.orange }]}>{quizQuestions.length}</Text>
                 <Text style={[styles.startStatKey, { color: colors.graphite }]}>QUESTIONS</Text>
               </View>
               <View style={styles.startStat}>
-                <Text style={[styles.startStatVal, { color: colors.gold }]}>{highScore}</Text>
+                <Text style={[styles.startStatVal, { color: colors.gold }]}>{topScore}</Text>
                 <Text style={[styles.startStatKey, { color: colors.graphite }]}>{t.quiz.highScore}</Text>
               </View>
             </View>
@@ -158,6 +193,22 @@ export default function QuizScreen() {
               )}
             </Pressable>
           </View>
+
+          {leaderboard.length > 0 && (
+            <View style={[styles.leaderboard, { borderTopColor: colors.border }]}>
+              <Text style={[styles.leaderboardTitle, { color: colors.graphite }]}>// {t.quiz.leaderboard}</Text>
+              {leaderboard.slice(0, 5).map((entry, i) => (
+                <View key={i} style={[styles.leaderboardRow, { borderBottomColor: colors.border }]}>
+                  <Text style={[styles.leaderboardRank, { color: i === 0 ? colors.gold : colors.graphite }]}>#{i + 1}</Text>
+                  <Text style={[styles.leaderboardScore, { color: colors.ink }]}>{entry.score}/{entry.total}</Text>
+                  <View style={[styles.leaderboardBar, { backgroundColor: colors.muted }]}>
+                    <View style={[styles.leaderboardFill, { backgroundColor: entry.pct >= 0.85 ? colors.lime : entry.pct >= 0.6 ? colors.gold : colors.orange, width: `${entry.pct * 100}%` as any }]} />
+                  </View>
+                  <Text style={[styles.leaderboardDate, { color: colors.graphite }]}>{formatDate(entry.timestamp)}</Text>
+                </View>
+              ))}
+            </View>
+          )}
         </ScrollView>
       </View>
     );
@@ -171,13 +222,29 @@ export default function QuizScreen() {
           <Text style={[styles.finishTag, { color: colors.orange }]}>{t.quiz.tag}</Text>
           <GlitchText text={t.quiz.finalScore} style={[styles.finishLabel, { color: colors.cream }]} speed={20} />
           <Text style={[styles.finishScore, { color: pct >= 0.85 ? colors.lime : pct >= 0.6 ? colors.gold : colors.orange }]}>
-            {score}/{questions.length}
+            {finishedScore}/{questions.length}
           </Text>
           <Text style={[styles.finishPerf, { color: colors.cream }]}>{performanceLabel}</Text>
 
-          {score > highScore - 1 && score === highScore && score > 0 && (
+          {finishedScore === topScore && finishedScore > 0 && (
             <View style={[styles.newHighScore, { borderColor: colors.lime }]}>
               <Text style={[styles.newHighScoreText, { color: colors.lime }]}>NEW HIGH SCORE</Text>
+            </View>
+          )}
+
+          {leaderboard.length > 0 && (
+            <View style={[styles.finishLeaderboard, { borderColor: "#2a2a2a" }]}>
+              <Text style={[styles.leaderboardTitle, { color: "#5a5a5a" }]}>// {t.quiz.leaderboard}</Text>
+              {leaderboard.slice(0, 5).map((entry, i) => (
+                <View key={i} style={[styles.leaderboardRow, { borderBottomColor: "#2a2a2a" }]}>
+                  <Text style={[styles.leaderboardRank, { color: i === 0 ? colors.gold : "#5a5a5a" }]}>#{i + 1}</Text>
+                  <Text style={[styles.leaderboardScore, { color: colors.cream }]}>{entry.score}/{entry.total}</Text>
+                  <View style={[styles.leaderboardBar, { backgroundColor: "#2a2a2a" }]}>
+                    <View style={[styles.leaderboardFill, { backgroundColor: entry.pct >= 0.85 ? colors.lime : entry.pct >= 0.6 ? colors.gold : colors.orange, width: `${entry.pct * 100}%` as any }]} />
+                  </View>
+                  <Text style={[styles.leaderboardDate, { color: "#5a5a5a" }]}>{formatDate(entry.timestamp)}</Text>
+                </View>
+              ))}
             </View>
           )}
 
@@ -275,18 +342,28 @@ export default function QuizScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  tag: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 2, textTransform: "uppercase", marginBottom: 12 },
-  startContainer: { flex: 1, paddingHorizontal: 20, justifyContent: "center", paddingVertical: 32 },
+  tag: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 2, textTransform: "uppercase" },
+  startPageHeader: { paddingHorizontal: 20, paddingBottom: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  startContainer: { paddingHorizontal: 20, paddingVertical: 20 },
   startTitle: { fontFamily: "Inter_700Bold", fontSize: 44, lineHeight: 44, letterSpacing: -1, textTransform: "uppercase", marginBottom: 12 },
   startSubtitle: { fontFamily: "Inter_400Regular", fontSize: 13, lineHeight: 20, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 32 },
   startStats: { flexDirection: "row", borderWidth: 2, marginBottom: 32 },
-  startStat: { flex: 1, padding: 20, alignItems: "center", borderRightWidth: 0 },
+  startStat: { flex: 1, padding: 20, alignItems: "center" },
   startStatVal: { fontFamily: "Inter_700Bold", fontSize: 40, letterSpacing: -1, marginBottom: 4 },
   startStatKey: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 1.5, textTransform: "uppercase" },
   startBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, padding: 18, marginBottom: 12 },
   startBtnText: { fontFamily: "Inter_700Bold", fontSize: 13, letterSpacing: 2, textTransform: "uppercase" },
   flashcardBtn: { borderWidth: 2, padding: 16, alignItems: "center" },
   flashcardBtnText: { fontFamily: "Inter_700Bold", fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase" },
+  leaderboard: { borderTopWidth: 1, marginHorizontal: 20, paddingTop: 20, gap: 0 },
+  leaderboardTitle: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 2, textTransform: "uppercase", marginBottom: 12 },
+  leaderboardRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, borderBottomWidth: 1 },
+  leaderboardRank: { fontFamily: "Inter_700Bold", fontSize: 12, letterSpacing: 0.5, width: 28 },
+  leaderboardScore: { fontFamily: "Inter_700Bold", fontSize: 15, letterSpacing: -0.3, width: 48 },
+  leaderboardBar: { flex: 1, height: 4 },
+  leaderboardFill: { height: 4 },
+  leaderboardDate: { fontFamily: "Inter_400Regular", fontSize: 9, letterSpacing: 0.5, width: 60, textAlign: "right" },
+  finishLeaderboard: { borderWidth: 1, padding: 16, marginBottom: 20 },
   quizTopRow: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 10 },
   quizProgress: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 1.5, textTransform: "uppercase", flex: 1 },
   scoreChip: { flexDirection: "row", gap: 6, alignItems: "center" },
@@ -294,8 +371,8 @@ const styles = StyleSheet.create({
   scoreChipVal: { fontFamily: "Inter_700Bold", fontSize: 16 },
   streakChip: { borderWidth: 1, paddingHorizontal: 8, paddingVertical: 2 },
   streakText: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 1 },
-  progressBar: { height: 3, borderRadius: 0 },
-  progressFill: { height: 3, borderRadius: 0 },
+  progressBar: { height: 3 },
+  progressFill: { height: 3 },
   questionText: { fontFamily: "Inter_700Bold", fontSize: 18, lineHeight: 26, letterSpacing: -0.3, marginBottom: 24 },
   options: { gap: 10 },
   optionBtn: { flexDirection: "row", alignItems: "center", gap: 12, padding: 16, borderWidth: 2 },
@@ -307,8 +384,8 @@ const styles = StyleSheet.create({
   finishTag: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 2, textTransform: "uppercase", marginBottom: 12 },
   finishLabel: { fontFamily: "Inter_700Bold", fontSize: 18, letterSpacing: 1, textTransform: "uppercase", marginBottom: 16 },
   finishScore: { fontFamily: "Inter_700Bold", fontSize: 72, letterSpacing: -2, lineHeight: 72, marginBottom: 8 },
-  finishPerf: { fontFamily: "Inter_700Bold", fontSize: 14, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 32 },
-  newHighScore: { borderWidth: 1, padding: 12, alignSelf: "flex-start", marginBottom: 24 },
+  finishPerf: { fontFamily: "Inter_700Bold", fontSize: 14, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 24 },
+  newHighScore: { borderWidth: 1, padding: 12, alignSelf: "flex-start", marginBottom: 16 },
   newHighScoreText: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 2 },
   replayBtn: { padding: 18, alignItems: "center", marginBottom: 12 },
   replayBtnText: { fontFamily: "Inter_700Bold", fontSize: 13, letterSpacing: 2, textTransform: "uppercase" },

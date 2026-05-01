@@ -12,16 +12,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Linking } from "react-native";
 import { GlitchText, GlitchLoop } from "@/components/GlitchText";
 import { ScanlineOverlay } from "@/components/ScanlineOverlay";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { useLang } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
 
 const RESOURCES = [
-  { tag: "SUBSTACK", title: "Memory Shortage Analysis", desc: "In-depth research on HBM supply dynamics and AI infrastructure constraints.", url: "https://dram.gold" },
-  { tag: "PODCAST", title: "The DRAM Episode", desc: "Audio breakdown of the memory economics argument.", url: "https://dram.gold" },
-  { tag: "BOOK", title: "The NVIDIA Innovator's Dilemma", desc: "The full operational autopsy of the $5 trillion AI compute empire.", url: "https://dram.gold" },
-  { tag: "ESSAY", title: "The Token Standard", desc: "What comes after NVIDIA — the AI token as the next reserve currency.", url: "https://dram.gold" },
-  { tag: "X / TWITTER", title: "@solodkiy_slava", desc: "Real-time analysis and updates on AI infrastructure.", url: "https://twitter.com" },
-  { tag: "LINKEDIN", title: "Slava Solodkiy", desc: "Professional network and long-form posts.", url: "https://linkedin.com" },
+  { tagKey: "SUBSTACK", titleKey: "Memory Shortage Analysis", descKey: "In-depth research on HBM supply dynamics and AI infrastructure constraints.", url: "https://dram.gold" },
+  { tagKey: "PODCAST", titleKey: "The DRAM Episode", descKey: "Audio breakdown of the memory economics argument.", url: "https://dram.gold" },
+  { tagKey: "BOOK", titleKey: "The NVIDIA Innovator's Dilemma", descKey: "The full operational autopsy of the $5 trillion AI compute empire.", url: "https://dram.gold" },
+  { tagKey: "ESSAY", titleKey: "The Token Standard", descKey: "What comes after NVIDIA — the AI token as the next reserve currency.", url: "https://dram.gold" },
+  { tagKey: "X / TWITTER", titleKey: "@solodkiy_slava", descKey: "Real-time analysis and updates on AI infrastructure.", url: "https://twitter.com" },
+  { tagKey: "LINKEDIN", titleKey: "Slava Solodkiy", descKey: "Professional network and long-form posts.", url: "https://linkedin.com" },
 ];
 
 function ResourceCard({ tag, title, desc, url, delay }: { tag: string; title: string; desc: string; url: string; delay: number }) {
@@ -70,8 +71,12 @@ export default function DramScreen() {
         contentContainerStyle={{ paddingTop: topPad + 16, paddingBottom: bottomPad + 100 }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.hero, { borderBottomColor: colors.border }]}>
+        <View style={[styles.pageHeader]}>
           <Text style={[styles.tag, { color: colors.orange }]}>{t.dram.tag}</Text>
+          <LanguageToggle />
+        </View>
+
+        <View style={[styles.hero, { borderBottomColor: colors.border }]}>
           <GlitchLoop text={t.dram.title} style={[styles.heroTitle, { color: colors.gold }]} />
           <Text style={[styles.heroSubtitle, { color: colors.graphite }]}>{t.dram.subtitle}</Text>
           <View style={[styles.metaRow, { borderTopColor: colors.border }]}>
@@ -124,7 +129,7 @@ export default function DramScreen() {
         <View style={[styles.resourcesSection, { borderTopColor: colors.border }]}>
           <Text style={[styles.resourcesTitle, { color: colors.graphite }]}>{t.dram.resourcesTitle}</Text>
           {RESOURCES.map((r, i) => (
-            <ResourceCard key={r.tag} {...r} delay={i * 80} />
+            <ResourceCard key={r.tagKey} tag={r.tagKey} title={r.titleKey} desc={r.descKey} url={r.url} delay={i * 80} />
           ))}
         </View>
       </ScrollView>
@@ -134,8 +139,9 @@ export default function DramScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  pageHeader: { paddingHorizontal: 20, marginBottom: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   hero: { paddingHorizontal: 20, paddingBottom: 20, borderBottomWidth: 1, marginBottom: 0 },
-  tag: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 2, textTransform: "uppercase", marginBottom: 12 },
+  tag: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 2, textTransform: "uppercase" },
   heroTitle: { fontFamily: "Inter_700Bold", fontSize: 52, lineHeight: 52, letterSpacing: -1, textTransform: "uppercase", marginBottom: 12 },
   heroSubtitle: { fontFamily: "Inter_400Regular", fontSize: 12, lineHeight: 18, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 16 },
   metaRow: { flexDirection: "row", gap: 20, borderTopWidth: 1, paddingTop: 12 },

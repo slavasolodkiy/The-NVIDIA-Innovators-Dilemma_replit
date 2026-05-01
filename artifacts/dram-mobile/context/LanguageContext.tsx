@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { allTranslations, LangCode, Translations } from "@/constants/translations";
+import { translations as allTranslations, LangCode, Translations } from "@/constants/translations";
 
 const STORAGE_KEY = "@dram_language";
 

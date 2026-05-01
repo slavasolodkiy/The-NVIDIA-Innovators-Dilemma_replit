@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DRAM is the New Gold — Memory Shortage in the AI Age</title>
+<meta name="description" content="Why DRAM has become the binding constraint on AI infrastructure. Research, analysis, and investment perspective on the memory shortage of 2025–2026.">
+<meta name="author" content="Slava Solodkiy">
+<meta property="og:title" content="DRAM is the New Gold">
+<meta property="og:description" content="The memory shortage at the heart of the AI economy.">
+<meta property="og:image" content="cover_web.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F0E8D5'/%3E%3Crect x='6' y='6' width='20' height='20' fill='%23181818'/%3E%3Cpath d='M14 28 L16 22 L18 28' stroke='%23FF5500' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&family=DotGothic16&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --cream: #F0E8D5;
+    --cream-dim: #E5DCC4;
+    --ink: #181818;
+    --graphite: #5a5a5a;
+    --orange: #FF5500;
+    --lime: #9FE600;
+    --gold: #C9A227;
+    --line: #181818;
+    --dot: #d4ccb6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: 12px 12px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* TOPBAR — TWO TIERS */
+  .topbar {
+    border-bottom: 1px solid var(--ink);
+    background: var(--cream);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar .row1 {
+    padding: 12px 32px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .topbar .row2 {
+    padding: 8px 32px 14px;
+    display: flex;
+    gap: 32px;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .topbar .row1 .left, .topbar .row1 .right { display: flex; gap: 18px; align-items: center; }
+  .topbar a { color: var(--ink); text-decoration: none; }
+  .topbar .stamp { color: var(--orange); font-weight: 700; }
+  .sitenav { display: flex; gap: 6px; align-items: center; }
+  .sitenav a {
+    padding: 4px 12px;
+    border: 1px solid transparent;
+    color: var(--graphite);
+    transition: all 0.1s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .sitenav a::before { content: '◆'; color: var(--graphite); font-size: 10px; }
+  .sitenav a:hover { color: var(--ink); border-color: var(--ink); }
+  .sitenav a.current { color: var(--orange); border-color: var(--orange); font-weight: 700; }
+  .sitenav a.current::before { color: var(--orange); }
+  .sitenav .sep { color: var(--graphite); opacity: 0.4; }
+  .topbar .right a { padding: 4px 8px; border: 1px solid transparent; }
+  .topbar .right a:hover { border-color: var(--ink); }
+
+  /* CONTAINER */
+  section { padding: 80px 32px; border-bottom: 1px solid var(--ink); position: relative; }
+  section .inner { max-width: 1280px; margin: 0 auto; }
+
+  /* SECTION LABEL */
+  .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--graphite);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .label::before { content: ''; width: 24px; height: 1px; background: var(--ink); }
+  .label .num { color: var(--orange); }
+
+  /* HERO */
+  .hero { padding: 80px 32px 100px; }
+  .hero .inner { max-width: 1280px; margin: 0 auto; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+  .hero-headline {
+    font-family: 'Inter', sans-serif;
+    line-height: 0.92;
+    margin-bottom: 28px;
+  }
+  .hero-headline .small {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--orange);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 24px;
+  }
+  .hero-headline .dram {
+    color: var(--gold);
+    font-weight: 900;
+    font-size: 140px;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    display: block;
+    -webkit-text-stroke: 1px var(--ink);
+    text-shadow: 4px 4px 0 var(--ink);
+  }
+  .hero-headline .gold {
+    font-family: 'DotGothic16', monospace;
+    color: var(--gold);
+    font-size: 88px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    display: block;
+    margin-top: 16px;
+    -webkit-text-stroke: 1px var(--ink);
+  }
+  .hero-headline .is-the {
+    font-family: 'Inter', sans-serif;
+    color: var(--ink);
+    font-weight: 900;
+    font-size: 56px;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    display: block;
+    margin: 8px 0;
+  }
+  .hero-lede {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--graphite);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 36px;
+    line-height: 1.5;
+    max-width: 520px;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 2px solid var(--ink);
+    background: var(--cream);
+  }
+  .stat-card { padding: 24px 22px; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  .stat-card:nth-child(2) { border-right: 0; }
+  .stat-card:nth-child(3), .stat-card:nth-child(4) { border-bottom: 0; }
+  .stat-card:nth-child(4) { border-right: 0; }
+  .stat-card .key {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--graphite);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+  .stat-card .val {
+    font-size: 38px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .stat-card .val.accent { color: var(--orange); }
+  .stat-card .val.gold { color: var(--gold); }
+  .stat-card .ctx {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--graphite);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+  }
+
+  /* BUTTONS */
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 14px 22px;
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: var(--cream);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.1s ease;
+  }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--orange); }
+  .btn.alt { background: var(--cream); color: var(--ink); }
+  .btn.alt:hover { box-shadow: 4px 4px 0 var(--ink); }
+  .btn.gold-btn { background: var(--gold); color: var(--ink); border-color: var(--ink); }
+  .btn.gold-btn:hover { box-shadow: 4px 4px 0 var(--ink); }
+
+  /* SECTION HEADER */
+  .section-head { margin-bottom: 50px; }
+  .section-head h2 {
+    font-size: 56px;
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    margin-bottom: 12px;
+  }
+  .section-head .lede {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--graphite);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    max-width: 720px;
+  }
+
+  /* MEDIA TILES */
+  .media {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .media-card {
+    border: 2px solid var(--ink);
+    background: var(--cream);
+    padding: 28px 24px;
+    text-decoration: none;
+    color: var(--ink);
+    display: block;
+    min-height: 220px;
+    position: relative;
+    transition: all 0.15s ease;
+  }
+  .media-card:hover { background: var(--ink); color: var(--cream); transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--orange); }
+  .media-card .platform {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 18px;
+    font-weight: 700;
+  }
+  .media-card .glyph {
+    width: 44px; height: 44px;
+    background: var(--ink);
+    color: var(--cream);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin-bottom: 18px;
+  }
+  .media-card:hover .glyph { background: var(--cream); color: var(--ink); }
+  .media-card h3 { font-size: 22px; font-weight: 900; line-height: 1.1; margin-bottom: 10px; }
+  .media-card p { font-size: 13px; line-height: 1.5; opacity: 0.75; }
+  .media-card .arrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 14px;
+    display: block;
+  }
+
+  /* LEDE COPY */
+  .body-copy { max-width: 880px; }
+  .body-copy p { font-size: 18px; line-height: 1.65; margin-bottom: 22px; color: var(--ink); }
+  .body-copy p.first::first-line { font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.04em; font-size: 14px; }
+  .body-copy strong { font-weight: 700; color: var(--ink); }
+  .body-copy .pull {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    border-left: 4px solid var(--orange);
+    padding: 8px 0 8px 28px;
+    margin: 36px 0;
+  }
+
+  /* RESOURCES TILES */
+  .resources {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .resource {
+    border: 2px solid var(--ink);
+    background: var(--cream);
+    padding: 24px;
+    text-decoration: none;
+    color: var(--ink);
+    display: block;
+    transition: all 0.15s ease;
+    position: relative;
+  }
+  .resource:hover { background: var(--ink); color: var(--cream); transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--gold); }
+  .resource .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .resource h4 { font-size: 18px; font-weight: 900; line-height: 1.15; margin-bottom: 10px; }
+  .resource p { font-size: 13px; line-height: 1.5; opacity: 0.75; margin-bottom: 14px; }
+  .resource .arr {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* MULTILINGUAL GRID */
+  .langs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border: 2px solid var(--ink);
+  }
+  .lang {
+    padding: 24px 22px;
+    border-right: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--cream);
+    transition: all 0.1s;
+    display: block;
+  }
+  .lang:nth-child(4n) { border-right: 0; }
+  .lang:nth-last-child(-n+4) { border-bottom: 0; }
+  .lang:hover { background: var(--ink); color: var(--cream); }
+  .lang .iso {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .lang:hover .iso { color: var(--lime); }
+  .lang h4 { font-size: 22px; font-weight: 900; line-height: 1.1; margin-bottom: 8px; }
+  .lang p { font-size: 12px; opacity: 0.7; line-height: 1.4; margin-bottom: 14px; }
+  .lang .with {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* BOOK STACK */
+  .books {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+  }
+  .book {
+    border: 2px solid var(--ink);
+    background: var(--cream);
+    padding: 20px 18px;
+    text-decoration: none;
+    color: var(--ink);
+    display: flex; flex-direction: column;
+    transition: all 0.15s;
+  }
+  .book:hover { background: var(--ink); color: var(--cream); transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--orange); }
+  .book .year {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--orange);
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .book h4 { font-size: 15px; font-weight: 900; line-height: 1.2; margin-bottom: 10px; }
+  .book .author { font-family: 'JetBrains Mono', monospace; font-size: 11px; opacity: 0.75; line-height: 1.4; margin-bottom: 12px; flex: 1; }
+  .book .arr { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  /* COMPANION CARD */
+  .companion {
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: var(--cream);
+    padding: 50px 60px;
+    display: grid;
+    grid-template-columns: 200px 1fr auto;
+    gap: 50px;
+    align-items: center;
+  }
+  .companion img { width: 200px; height: auto; box-shadow: 0 4px 0 0 var(--orange); }
+  .companion .text h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+  }
+  .companion .text h2 { font-size: 38px; line-height: 1; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 16px; color: var(--cream); }
+  .companion .text p { font-size: 15px; line-height: 1.55; opacity: 0.85; max-width: 560px; }
+
+  /* FOOTER */
+  footer { padding: 60px 32px 80px; background: var(--ink); color: var(--cream); }
+  footer .inner { max-width: 1280px; margin: 0 auto; }
+  footer .grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 40px; }
+  footer h5 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+  footer ul { list-style: none; }
+  footer li { font-family: 'JetBrains Mono', monospace; font-size: 12px; margin-bottom: 8px; line-height: 1.5; }
+  footer li .k { color: #c4bca8; display: inline-block; min-width: 80px; }
+  footer li .v { color: var(--cream); }
+  footer li a { color: var(--cream); text-decoration: none; border-bottom: 1px solid #555; padding-bottom: 1px; }
+  footer li a:hover { color: var(--lime); border-color: var(--lime); }
+  footer .colophon {
+    margin-top: 50px;
+    padding-top: 30px;
+    border-top: 1px solid #555;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #888;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  /* MOBILE */
+  @media (max-width: 1000px) {
+    .topbar .row1, .topbar .row2 { padding-left: 18px; padding-right: 18px; flex-wrap: wrap; gap: 10px; }
+    .topbar .row2 { flex-direction: column; align-items: flex-start; }
+    .sitenav { flex-wrap: wrap; }
+    section { padding: 50px 18px; }
+    .hero { padding: 50px 18px 70px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+    .hero-headline .dram { font-size: 78px; }
+    .hero-headline .gold { font-size: 50px; }
+    .hero-headline .is-the { font-size: 32px; }
+    .section-head h2 { font-size: 36px; }
+    .media, .resources { grid-template-columns: 1fr 1fr; }
+    .langs { grid-template-columns: 1fr 1fr; }
+    .lang:nth-child(4n) { border-right: 1px solid var(--ink); }
+    .lang:nth-child(2n) { border-right: 0; }
+    .books { grid-template-columns: 1fr 1fr; }
+    .companion { grid-template-columns: 1fr; gap: 28px; padding: 32px; text-align: left; }
+    .companion img { width: 140px; }
+    .companion .text h2 { font-size: 28px; }
+    footer .grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 540px) {
+    .hero-headline .dram { font-size: 56px; }
+    .hero-headline .gold { font-size: 38px; }
+    .hero-stats { grid-template-columns: 1fr; }
+    .stat-card { border-right: 0 !important; border-bottom: 1px solid var(--ink) !important; }
+    .stat-card:last-child { border-bottom: 0 !important; }
+    .media, .resources, .langs, .books { grid-template-columns: 1fr; }
+    .lang { border-right: 0 !important; }
+    footer .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR — TWO TIERS -->
+<div class="topbar">
+  <div class="row1">
+    <div class="left">
+      <span class="stamp">TE_MANUAL.1.5</span>
+      <span>// ANALYSIS · APPENDIX</span>
+      <span>[CLASSIFICATION: PUBLIC]</span>
+    </div>
+    <div class="right">
+      <a href="#analysis">ANALYSIS</a>
+      <a href="#discuss">DISCUSS</a>
+      <a href="#reading">READING</a>
+      <a href="index.html#book">↗ BOOK</a>
+    </div>
+  </div>
+  <div class="row2">
+    <div class="sitenav">
+      <a href="index.html">The NVIDIA Innovator's Dilemma</a>
+      <span class="sep">/</span>
+      <a href="the-token-standard.html">THE TOKEN STANDARD</a>
+      <span class="sep">/</span>
+      <a href="dram.html" class="current">DRAM IS THE NEW GOLD</a>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="inner">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-headline">
+          <span class="small">// APPENDIX · MEMORY BOTTLENECK</span>
+          <span class="dram">DRAM</span>
+          <span class="is-the">IS THE NEW</span>
+          <span class="gold">GOLD.</span>
+        </div>
+        <p class="hero-lede">The bottleneck of the AI economy migrated again. After chips and power, the binding constraint of 2025–2026 is high-bandwidth memory. Samsung, Micron, and SK hynix are the new central banks of compute.</p>
+        <div class="buttons">
+          <a class="btn gold-btn" href="#analysis">Read the analysis</a>
+          <a class="btn alt" href="#discuss">Discuss in your language</a>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <div class="key">HBM PRICE / GB</div>
+          <div class="val gold">↑ 4.8×</div>
+          <div class="ctx">vs. 2023 baseline</div>
+        </div>
+        <div class="stat-card">
+          <div class="key">HBM CAPEX 2026</div>
+          <div class="val">~$60B</div>
+          <div class="ctx">across 3 vendors</div>
+        </div>
+        <div class="stat-card">
+          <div class="key">GDDR6 LEAD TIME</div>
+          <div class="val accent">52w+</div>
+          <div class="ctx">consumer GPU stack</div>
+        </div>
+        <div class="stat-card">
+          <div class="key">SUPPLY SHARE</div>
+          <div class="val">3 / 3</div>
+          <div class="ctx">vendors · global supply</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WATCH / LISTEN / EXPLORE -->
+<section id="watch">
+  <div class="inner">
+    <div class="section-head">
+      <div class="label"><span class="num">01</span><span>WATCH · LISTEN · EXPLORE</span></div>
+      <h2>Three formats. One thesis.</h2>
+      <p class="lede">Video, audio, and a slide deck — for whichever way you metabolise an idea.</p>
+    </div>
+    <div class="media">
+      <a class="media-card" href="https://youtu.be/6w0B6gKvybI" target="_blank" rel="noopener">
+        <div class="platform">YOUTUBE</div>
+        <div class="glyph">▶</div>
+        <h3>DRAM is the New Gold</h3>
+        <p>Short explainer video on why memory has displaced silicon as the binding constraint of the AI buildout.</p>
+        <span class="arrow">→ WATCH ON YOUTUBE</span>
+      </a>
+      <a class="media-card" href="https://open.spotify.com/episode/624jFRaxTMb5D5Qe67rO3H" target="_blank" rel="noopener">
+        <div class="platform">SPOTIFY</div>
+        <div class="glyph">♫</div>
+        <h3>Listen on Spotify</h3>
+        <p>Long-form audio episode. The thesis, the players, the geopolitics, the investment implication.</p>
+        <span class="arrow">→ LISTEN ON SPOTIFY</span>
+      </a>
+      <a class="media-card" href="#" target="_blank" rel="noopener">
+        <div class="platform">PRESENTATION</div>
+        <div class="glyph">◫</div>
+        <h3>GPU · HBM · DDR4/5 Slides</h3>
+        <p>The deck on the memory stack hierarchy and why each tier is constrained for a different reason.</p>
+        <span class="arrow">→ DOWNLOAD PDF</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ANALYSIS / SITUATION -->
+<section id="analysis">
+  <div class="inner">
+    <div class="section-head">
+      <div class="label"><span class="num">02</span><span>THE SITUATION · AI-DRIVEN MEMORY SHORTAGE</span></div>
+      <h2>The bottleneck moved again.</h2>
+      <p class="lede">From chips (2023) to power (2024) to memory (2025–2026). Each constraint priced. Each repriced. The market keeps moving.</p>
+    </div>
+
+    <div class="body-copy">
+      <p class="first">In late 2023, the binding constraint on AI was silicon. NVIDIA could not ship Hopper fast enough; lead times stretched past a year; the value of every H100 in inventory tripled. By the end of 2024, NVIDIA had ramped Blackwell production fast enough to clear that bottleneck. The new constraint became <strong>power</strong> — a 500 MW data centre in Loudoun County, Virginia, could not be powered before 2032 because the grid interconnection queue had collapsed. The brownfield repower thesis priced.</p>
+
+      <p>By the time <em>The NVIDIA Innovator's Dilemma</em> went to press in April 2026, the bottleneck had migrated again. Chips were available. Power was being repowered. The new binding constraint was <strong>memory</strong> — specifically, high-bandwidth memory, and behind it, the entire DRAM stack.</p>
+
+      <div class="pull">"A modern AI data centre is, increasingly, a vault of high-bandwidth memory with some silicon attached."</div>
+
+      <p>The fight over Samsung, Micron, and SK hynix capacity in 2025 and 2026 — for HBM3, HBM4, GDDR7, and the long tail of LPDDR — is the next chapter of the same story. The vendors got religion in 2024 and are now the most strategically priced semiconductor companies on earth, more strategically priced than NVIDIA itself for some classes of workload.</p>
+
+      <p>This appendix exists to track the memory layer of the argument the book makes about silicon. The two are not separate stories. They are the same story with the bottleneck migrating along the value chain. Three bottlenecks in three years. The interesting question is what gets bottlenecked next — and the answer, the moment you write it down, is unembarrassed by ambiguity: <strong>result</strong>. The token. The unit of useful thought, delivered on time. That is the subject of the companion essay.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RESOURCES -->
+<section id="reading">
+  <div class="inner">
+    <div class="section-head">
+      <div class="label"><span class="num">03</span><span>RESEARCH · CURATED RESOURCES</span></div>
+      <h2>Three places to dig in.</h2>
+      <p class="lede">Long-form analysis, investor perspective, and the running press digest on chip-and-memory geopolitics.</p>
+    </div>
+    <div class="resources">
+      <a class="resource" href="#" target="_blank" rel="noopener">
+        <div class="tag">RESEARCH NOTE</div>
+        <h4>AI-Induced Memory Deficit: Market Analysis &amp; Outlook</h4>
+        <p>Comprehensive analysis of the prerequisites, market dynamics, and forward perspectives of the global DRAM shortage driven by AI infrastructure demand.</p>
+        <span class="arr">→ MOBILE-FRIENDLY VERSION</span>
+      </a>
+      <a class="resource" href="#" target="_blank" rel="noopener">
+        <div class="tag">INVESTOR LENS</div>
+        <h4>Buy Now or Wait?</h4>
+        <p>Investment perspectives on DRAM and memory markets. When to enter, when to hold, when to rotate. For the operator and the allocator.</p>
+        <span class="arr">→ OPEN THE APP</span>
+      </a>
+      <a class="resource" href="#" target="_blank" rel="noopener">
+        <div class="tag">PRESS DIGEST</div>
+        <h4>Further Reading</h4>
+        <p>Curated articles from CNN, Reuters, Bloomberg, The Verge, Tom's Hardware on GPU shortages, HBM demand, and semiconductor geopolitics.</p>
+        <span class="arr">→ BROWSE COLLECTION</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- DISCUSS WITH AI / MULTILINGUAL -->
+<section id="discuss">
+  <div class="inner">
+    <div class="section-head">
+      <div class="label"><span class="num">04</span><span>DISCUSS WITH AI · IN YOUR LANGUAGE</span></div>
+      <h2>Eight languages. Eight assistants.</h2>
+      <p class="lede">A test of how the same argument lands across linguistic frames, measured against the assistants that already index the literature.</p>
+    </div>
+    <div class="langs">
+      <a class="lang" href="#" target="_blank" rel="noopener">
+        <div class="iso">DE / DEUTSCH</div>
+        <h4>Deutsch</h4>
+        <p>Diskutiere die Speicherknappheit auf Deutsch.</p>
+        <div class="with">→ CHAT WITH GEMINI</div>
+      </a>
+      <a class="lang" href="#" target="_blank" rel="noopener">
+        <div class="iso">RU / RUSSIAN</div>
+        <h4>Русский</h4>
+        <p>Обсудить тему на русском.</p>
+        <div class="with">→ CHAT WITH NOTEBOOKLM</div>
+      </a>
+      <a class="lang" href="#" target="_blank" rel="noopener">
+        <div class="iso">EN / ENGLISH</div>
+        <h4>English</h4>
+        <p>Deep dive in English.</p>
+        <div class="with">→ CLAUDE · GROK</div>
+      </a>
+      <a class="lang" href="#" target="_blank" rel="noopener">
+        <div class="iso">FR / FRENCH</div>
+        <h4>Français</h4>
+        <p>Discuter en français.</p>
+        <div class="with">→ CHAT WITH MISTRAL</div>
+      </a>
+      <a class="lang" href="#" target="_blank" rel="noopener">
+        <div class="iso">ZH / CHINESE</div>
+        <h4>简体中文</h4>
+        <p>用简体中文讨论 AI 内存短缺.</p>
+        <div class="with">→ CHAT WITH CHATGPT</div>
+      </a>
+      <a class="lang" href="#" target="_blank" rel="noopener">
+        <div class="iso">JA / JAPANESE</div>
+        <h4>日本語</h4>
+        <p>日本語で議論する.</p>
+        <div class="with">→ COPILOT · DEEPSEEK</div>
+      </a>
+      <a class="lang" href="#" target="_blank" rel="noopener">
+        <div class="iso">KO / KOREAN</div>
+        <h4>한국어</h4>
+        <p>한국어로 논의하기.</p>
+        <div class="with">→ CHAT WITH QWEN</div>
+      </a>
+      <a class="lang" href="#" target="_blank" rel="noopener">
+        <div class="iso">PT / PORTUGUESE</div>
+        <h4>Português</h4>
+        <p>Discutir em português.</p>
+        <div class="with">→ CHAT WITH PERPLEXITY</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ESSENTIAL READING -->
+<section>
+  <div class="inner">
+    <div class="section-head">
+      <div class="label"><span class="num">05</span><span>ESSENTIAL READING · DEEPER CONTEXT</span></div>
+      <h2>Five books that frame the conversation.</h2>
+      <p class="lede">If you want the upstream literature on chip geopolitics, capital, and the structural rise of computing as a strategic resource.</p>
+    </div>
+    <div class="books">
+      <a class="book" href="#" target="_blank" rel="noopener">
+        <div class="year">2023</div>
+        <h4>Chip War: The Fight for the World's Most Critical Technology</h4>
+        <div class="author">Chris Miller</div>
+        <span class="arr">→ AMAZON</span>
+      </a>
+      <a class="book" href="#" target="_blank" rel="noopener">
+        <div class="year">2023</div>
+        <h4>The Power Law: Venture Capital and the Making of the New Future</h4>
+        <div class="author">Sebastian Mallaby</div>
+        <span class="arr">→ AMAZON</span>
+      </a>
+      <a class="book" href="#" target="_blank" rel="noopener">
+        <div class="year">2021</div>
+        <h4>Wireless Wars: China's Dangerous Domination of 5G</h4>
+        <div class="author">Jonathan Pelson</div>
+        <span class="arr">→ AMAZON</span>
+      </a>
+      <a class="book" href="#" target="_blank" rel="noopener">
+        <div class="year">2021</div>
+        <h4>AI Superpowers: China, Silicon Valley, and the New World Order</h4>
+        <div class="author">Kai-Fu Lee</div>
+        <span class="arr">→ AMAZON</span>
+      </a>
+      <a class="book" href="#" target="_blank" rel="noopener">
+        <div class="year">2013</div>
+        <h4>The Idea Factory: Bell Labs and the Great Age of American Innovation</h4>
+        <div class="author">Jon Gertner</div>
+        <span class="arr">→ AMAZON</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- COMPANION CARD -->
+<section>
+  <div class="inner">
+    <a class="companion" href="index.html#book" style="text-decoration:none;">
+      <img src="cover_web.jpg" alt="The NVIDIA Innovator's Dilemma cover">
+      <div class="text">
+        <h3>// COMPANION VOLUME</h3>
+        <h2>The NVIDIA Innovator's Dilemma</h2>
+        <p>This appendix is the memory layer of the silicon argument made in <em>The NVIDIA Innovator's Dilemma</em>. The book covers the chip; this page covers the bottleneck behind the chip; the companion essay covers what comes after both.</p>
+      </div>
+      <span class="btn alt" style="background:var(--orange); color:var(--cream); border-color:var(--orange);">→ Read the book</span>
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="inner">
+    <div class="grid">
+      <div>
+        <h5>// THE PROJECT</h5>
+        <ul>
+          <li><span class="k">Site</span><span class="v">dram.gold</span></li>
+          <li><span class="k">Author</span><span class="v">Slava Solodkiy</span></li>
+          <li><span class="k">Updated</span><span class="v">April 2026</span></li>
+          <li><span class="k">Companion</span><span class="v"><a href="index.html">The Book</a></span></li>
+        </ul>
+      </div>
+      <div>
+        <h5>// SITEMAP</h5>
+        <ul>
+          <li><a href="index.html">The Book</a></li>
+          <li><a href="the-token-standard.html">The Token Standard</a></li>
+          <li><a href="dram.html">DRAM is the New Gold</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>// BOOK</h5>
+        <ul>
+          <li><a href="https://amzn.to/4udiaQi" target="_blank" rel="noopener">Amazon US</a></li>
+          <li><a href="https://amzn.to/4unQMzi" target="_blank" rel="noopener">Amazon UK</a></li>
+          <li><a href="https://books2read.com/u/meWRNg" target="_blank" rel="noopener">All stores</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>// AUTHOR</h5>
+        <ul>
+          <li><a href="https://www.solodkiy.cv/academia.html" target="_blank" rel="noopener">Slava Solodkiy.cv</a></li>
+          <li><a href="https://open.substack.com/pub/slavasolodkiy" target="_blank" rel="noopener">Substack</a></li>
+          <li><a href="https://medium.com/@slavasolodkiy_67243" target="_blank" rel="noopener">Medium</a></li>
+          <li><a href="https://www.dram.gold" target="_blank" rel="noopener">dram.gold (this site)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="colophon">
+      <span>TE_MANUAL.1.5 // SLIDE_004_DRAM · DRAM.GOLD · APR 2026</span>
+      <span>© 2025–2026 Slava Solodkiy · The bottleneck migrates. The unit denominates.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The NVIDIA Innovator's Dilemma — by Slava Solodkiy</title>
+<meta name="description" content="An operational autopsy of the $5 trillion AI compute empire. By Slava Solodkiy, April 2026.">
+<meta property="og:title" content="The NVIDIA Innovator's Dilemma">
+<meta property="og:description" content="AI Factories, the Compute Empire, and the Disruption from Below.">
+<meta property="og:image" content="cover_web.jpg">
+<meta property="og:type" content="book">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F0E8D5'/%3E%3Crect x='6' y='6' width='20' height='20' fill='%23181818'/%3E%3Cpath d='M14 28 L16 22 L18 28' stroke='%23FF5500' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&family=DotGothic16&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --cream: #F0E8D5;
+    --cream-dim: #E5DCC4;
+    --ink: #181818;
+    --graphite: #5a5a5a;
+    --orange: #FF5500;
+    --lime: #9FE600;
+    --line: #181818;
+    --dot: #d4ccb6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: 12px 12px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+
+  /* TOP CLASSIFICATION BAR — TWO TIERS */
+  .topbar {
+    border-bottom: 1px solid var(--ink);
+    background: var(--cream);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar .row1 {
+    padding: 12px 32px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .topbar .row2 {
+    padding: 8px 32px 14px;
+    display: flex;
+    gap: 32px;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .topbar .row1 .left, .topbar .row1 .right { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .topbar a { color: var(--ink); text-decoration: none; }
+  .topbar .stamp { color: var(--orange); font-weight: 700; }
+  .sitenav { display: flex; gap: 6px; align-items: center; }
+  .sitenav a {
+    padding: 4px 12px;
+    border: 1px solid transparent;
+    color: var(--graphite);
+    transition: all 0.1s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .sitenav a::before { content: '◆'; color: var(--graphite); font-size: 10px; }
+  .sitenav a:hover { color: var(--ink); border-color: var(--ink); }
+  .sitenav a.current { color: var(--orange); border-color: var(--orange); font-weight: 700; }
+  .sitenav a.current::before { color: var(--orange); }
+  .sitenav .sep { color: var(--graphite); opacity: 0.4; }
+  .pagenav { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .pagenav a { padding: 4px 8px; border: 1px solid transparent; color: var(--ink); }
+  .pagenav a:hover { border-color: var(--ink); }
+
+  /* CONTAINER */
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+  section { padding: 80px 32px; border-bottom: 1px solid var(--ink); position: relative; }
+  section .inner { max-width: 1280px; margin: 0 auto; }
+
+  /* SECTION LABEL */
+  .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--graphite);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .label::before {
+    content: '';
+    width: 24px; height: 1px; background: var(--ink);
+  }
+  .label .num { color: var(--orange); }
+
+  /* HERO */
+  .hero { padding: 60px 32px 100px; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .hero-cover {
+    position: relative;
+  }
+  .hero-cover img {
+    width: 100%; max-width: 480px;
+    box-shadow: 0 4px 0 0 var(--ink), 0 30px 60px -10px rgba(0,0,0,0.25);
+    display: block;
+    margin: 0 auto;
+  }
+  .hero-cover .corner {
+    position: absolute; width: 18px; height: 18px;
+    border: 2px solid var(--orange);
+  }
+  .hero-cover .c1 { top: -12px; left: 50%; transform: translateX(-242px); border-right: 0; border-bottom: 0; }
+  .hero-cover .c2 { top: -12px; right: 50%; transform: translateX(242px); border-left: 0; border-bottom: 0; }
+  .hero-cover .c3 { bottom: -12px; left: 50%; transform: translateX(-242px); border-right: 0; border-top: 0; }
+  .hero-cover .c4 { bottom: -12px; right: 50%; transform: translateX(242px); border-left: 0; border-top: 0; }
+
+  .logo-lockup { font-family: 'Inter', sans-serif; line-height: 0.95; margin-bottom: 36px; }
+  .logo-the { color: var(--orange); font-weight: 900; font-size: 44px; letter-spacing: -0.01em; text-transform: uppercase; }
+  .logo-inn { color: var(--ink); font-weight: 900; font-size: 88px; letter-spacing: -0.025em; text-transform: uppercase; display: block; margin-top: 4px; }
+  .logo-dil {
+    font-family: 'DotGothic16', monospace;
+    color: var(--lime);
+    font-size: 90px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    display: block;
+    margin-top: 8px;
+    text-shadow: 0 0 1px var(--ink);
+    -webkit-text-stroke: 1px var(--ink);
+  }
+  .hero h1 { font-size: 64px; line-height: 1; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 24px; }
+  .hero .subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    color: var(--graphite);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 36px;
+    line-height: 1.4;
+  }
+  .by {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--graphite);
+    margin-bottom: 6px;
+  }
+  .author {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 36px;
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px 32px;
+    margin: 30px 0 36px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .meta-grid .k { color: var(--graphite); }
+  .meta-grid .v { color: var(--ink); font-weight: 700; }
+  .meta-grid .v.accent { color: var(--orange); }
+
+  /* BUTTONS */
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 22px;
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: var(--cream);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.1s ease;
+  }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--orange); }
+  .btn.alt { background: var(--cream); color: var(--ink); }
+  .btn.alt:hover { box-shadow: 4px 4px 0 var(--ink); }
+  .btn.accent { background: var(--orange); color: var(--cream); border-color: var(--orange); }
+  .btn.accent:hover { box-shadow: 4px 4px 0 var(--ink); }
+  .btn .arr { display: inline-block; transform: rotate(-45deg); font-weight: 900; }
+
+  /* OVERVIEW SECTION (twin voice) */
+  .twin {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 2px solid var(--ink);
+    background: var(--cream);
+  }
+  .twin .col { padding: 36px 32px; }
+  .twin .col + .col { border-left: 2px solid var(--ink); }
+  .twin h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 18px;
+    color: var(--orange);
+    font-weight: 700;
+  }
+  .twin h4 {
+    font-size: 28px;
+    line-height: 1.1;
+    font-weight: 900;
+    letter-spacing: -0.015em;
+    margin-bottom: 18px;
+  }
+  .twin p { margin-bottom: 14px; font-size: 15px; }
+  .twin .col.ironic h3 { color: var(--lime); -webkit-text-stroke: 0.5px var(--ink); }
+
+  /* SECTION HEADER */
+  .section-head { margin-bottom: 50px; }
+  .section-head h2 {
+    font-size: 56px;
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    margin-bottom: 12px;
+  }
+  .section-head .lede {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--graphite);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    max-width: 720px;
+  }
+
+  /* CRACKS GRID */
+  .cracks {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    border: 2px solid var(--ink);
+  }
+  .crack { padding: 28px 24px; border-right: 1px solid var(--ink); position: relative; min-height: 280px; }
+  .crack:last-child { border-right: 0; }
+  .crack .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--orange);
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: 0.1em;
+  }
+  .crack h4 {
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+  }
+  .crack p { font-size: 13px; color: var(--ink); line-height: 1.5; }
+  .crack .stat {
+    position: absolute;
+    bottom: 24px; left: 24px; right: 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--graphite);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-top: 1px solid var(--ink);
+    padding-top: 10px;
+  }
+
+  /* PILLARS GRID */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+  }
+  .pillar {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 28px 22px;
+    position: relative;
+    min-height: 240px;
+  }
+  .pillar .icon {
+    width: 32px; height: 32px;
+    border: 2px solid var(--lime);
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .pillar .icon::before { content: ''; position: absolute; top: 4px; left: 4px; right: 4px; bottom: 4px; background: var(--lime); }
+  .pillar h4 { font-size: 17px; font-weight: 900; line-height: 1.15; margin-bottom: 12px; color: var(--cream); }
+  .pillar p { font-size: 12.5px; color: #c4bca8; line-height: 1.5; }
+  .pillar .badge {
+    position: absolute; top: 22px; right: 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--lime); border: 1px solid var(--lime);
+    padding: 2px 6px; letter-spacing: 0.08em;
+  }
+
+  /* BUY LINKS */
+  .stores {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .store {
+    border: 2px solid var(--ink);
+    padding: 28px 22px;
+    background: var(--cream);
+    text-decoration: none;
+    color: var(--ink);
+    display: block;
+    transition: all 0.15s ease;
+    position: relative;
+  }
+  .store:hover { background: var(--ink); color: var(--cream); transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--orange); }
+  .store .name {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+  .store .region {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 16px;
+    opacity: 0.7;
+  }
+  .store .arrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* EMBEDS */
+  .embeds {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+  .embed-card {
+    border: 2px solid var(--ink);
+    background: var(--cream);
+    overflow: hidden;
+  }
+  .embed-card .head {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .embed-card .head .type { color: var(--orange); font-weight: 700; }
+  .embed-card iframe { width: 100%; display: block; border: 0; }
+  .embed-card .body { padding: 22px; }
+  .embed-card .body h4 { font-size: 20px; font-weight: 900; margin-bottom: 8px; }
+  .embed-card .body p { font-size: 14px; color: var(--graphite); margin-bottom: 14px; }
+
+  /* FAQ ACCORDION */
+  .faq { border-top: 2px solid var(--ink); }
+  .faq details {
+    border-bottom: 1px solid var(--ink);
+    padding: 22px 0;
+  }
+  .faq summary {
+    cursor: pointer;
+    font-size: 22px;
+    font-weight: 700;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    letter-spacing: -0.01em;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: '+';
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 400;
+    color: var(--orange);
+    font-size: 28px;
+    line-height: 1;
+    transform: translateY(-2px);
+  }
+  .faq details[open] summary::after { content: '−'; }
+  .faq details p {
+    margin-top: 16px;
+    color: var(--graphite);
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 880px;
+  }
+  .faq details .qnum {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  /* GLOSSARY */
+  .glossary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border: 2px solid var(--ink);
+  }
+  .glossary .term {
+    padding: 18px 20px;
+    border-right: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+  }
+  .glossary .term:nth-child(3n) { border-right: 0; }
+  .glossary .term dt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--orange);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .glossary .term dd { font-size: 13.5px; line-height: 1.5; color: var(--ink); }
+
+  /* CONTINUATION */
+  .conts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .cont {
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    padding: 32px 28px;
+    text-decoration: none;
+    color: var(--ink);
+    display: block;
+    transition: all 0.15s ease;
+  }
+  .cont:hover { background: var(--ink); color: var(--cream); transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--lime); }
+  .cont .platform {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--orange);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .cont:hover .platform { color: var(--lime); }
+  .cont h4 { font-size: 28px; font-weight: 900; line-height: 1.1; letter-spacing: -0.015em; margin-bottom: 14px; }
+  .cont p { font-size: 14px; line-height: 1.6; opacity: 0.85; }
+  .cont .read {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 16px;
+    display: inline-block;
+  }
+
+  /* FOOTER */
+  footer { padding: 60px 32px 80px; background: var(--ink); color: var(--cream); }
+  footer .inner { max-width: 1280px; margin: 0 auto; }
+  footer .grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 40px; }
+  footer h5 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+  footer ul { list-style: none; }
+  footer li { font-family: 'JetBrains Mono', monospace; font-size: 12px; margin-bottom: 8px; line-height: 1.5; }
+  footer li .k { color: #c4bca8; display: inline-block; min-width: 80px; }
+  footer li .v { color: var(--cream); }
+  footer li a { color: var(--cream); text-decoration: none; border-bottom: 1px solid #555; padding-bottom: 1px; }
+  footer li a:hover { color: var(--lime); border-color: var(--lime); }
+  footer .colophon {
+    margin-top: 50px;
+    padding-top: 30px;
+    border-top: 1px solid #555;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #888;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  footer .colophon a { color: #888; }
+
+  /* MOBILE */
+  @media (max-width: 1000px) {
+    .topbar .row1, .topbar .row2 { padding-left: 18px; padding-right: 18px; flex-wrap: wrap; gap: 10px; }
+    .topbar .row2 { flex-direction: column; align-items: flex-start; }
+    .sitenav, .pagenav { flex-wrap: wrap; }
+  }
+  @media (max-width: 900px) {
+    section { padding: 50px 18px; }
+    .hero { padding: 40px 18px 60px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 50px; }
+    .hero-cover img { max-width: 320px; }
+    .hero h1 { font-size: 38px; }
+    .logo-the { font-size: 28px; }
+    .logo-inn { font-size: 50px; }
+    .logo-dil { font-size: 50px; }
+    .section-head h2 { font-size: 36px; }
+    .twin { grid-template-columns: 1fr; }
+    .twin .col + .col { border-left: 0; border-top: 2px solid var(--ink); }
+    .cracks, .pillars { grid-template-columns: 1fr 1fr; }
+    .crack { border-right: 0; border-bottom: 1px solid var(--ink); min-height: auto; }
+    .crack .stat { position: static; margin-top: 20px; }
+    .stores { grid-template-columns: 1fr 1fr; }
+    .embeds { grid-template-columns: 1fr; }
+    .glossary { grid-template-columns: 1fr 1fr; }
+    .glossary .term:nth-child(3n) { border-right: 1px solid var(--ink); }
+    .glossary .term:nth-child(2n) { border-right: 0; }
+    .conts { grid-template-columns: 1fr; }
+    footer .grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 540px) {
+    .meta-grid { grid-template-columns: 1fr; }
+    .cracks, .pillars, .stores, .glossary { grid-template-columns: 1fr; }
+    .glossary .term { border-right: 0 !important; }
+    footer .grid { grid-template-columns: 1fr; }
+    .logo-inn, .logo-dil { font-size: 40px; }
+    .hero h1 { font-size: 32px; }
+    .section-head h2 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR — TWO TIERS -->
+<div class="topbar">
+  <div class="row1">
+    <div class="left">
+      <span class="stamp">TE_MANUAL.1.5</span>
+      <span>// STRATEGIC</span>
+      <span>[CLASSIFICATION: PUBLIC]</span>
+    </div>
+    <div class="right">
+      <span style="color: var(--graphite);">DRAM.GOLD</span>
+    </div>
+  </div>
+  <div class="row2">
+    <div class="sitenav">
+      <a href="index.html" class="current">THE BOOK</a>
+      <span class="sep">/</span>
+      <a href="the-token-standard.html">THE AI TOKEN</a>
+      <span class="sep">/</span>
+      <a href="dram.html">DRAM IS THE NEW GOLD</a>
+    </div>
+    <div class="pagenav">
+      <a href="#thesis">THESIS</a>
+      <a href="#pillars">PILLARS</a>
+      <a href="#buy">BUY</a>
+      <a href="#listen">WATCH·LISTEN</a>
+      <a href="#faq">FAQ</a>
+      <a href="#next">NEXT</a>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="book">
+  <div class="hero-grid">
+    <div class="hero-cover">
+      <span class="corner c1"></span><span class="corner c2"></span>
+      <span class="corner c3"></span><span class="corner c4"></span>
+      <img src="book.png" alt="The NVIDIA Innovator's Dilemma — front cover">
+    </div>
+    <div>
+      <div class="logo-lockup">
+        <span class="logo-the">THE NVIDIA</span>
+        <span class="logo-inn">INNOVATOR'S</span>
+        <span class="logo-dil">DILEMMA</span>
+      </div>
+      <p class="subtitle">AI FACTORIES, THE COMPUTE EMPIRE,<br>AND THE DISRUPTION FROM BELOW.</p>
+      <div class="by">BY</div>
+      <div class="author">SLAVA SOLODKIY</div>
+      <div class="meta-grid">
+        <span class="k">Published</span><span class="v">APR 2026</span>
+        <span class="k">Pages</span><span class="v">114</span>
+        <span class="k">Format</span><span class="v">Paperback · eBook</span>
+        <span class="k">Topic</span><span class="v accent">$5T STRUCTURAL TRAP</span>
+      </div>
+      <div class="buttons">
+        <a class="btn accent" href="https://amzn.to/4udiaQi" target="_blank" rel="noopener">Buy on Amazon US <span class="arr">↗</span></a>
+        <a class="btn" href="https://amzn.to/4unQMzi" target="_blank" rel="noopener">Buy on Amazon UK <span class="arr">↗</span></a>
+        <a class="btn alt" href="https://books2read.com/u/meWRNg" target="_blank" rel="noopener">All stores <span class="arr">↗</span></a>
+        <a class="btn alt" href="#listen">Listen to the Spotify&Apple episodes</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THESIS / TWIN OVERVIEW -->
+<section id="thesis">
+  <div class="inner">
+    <div class="section-head">
+      <div class="label"><span class="num">02</span><span>THE THESIS · TWO READINGS</span></div>
+      <h2>NVIDIA is not in trouble despite its excellence. It is in trouble because of it.</h2>
+      <p class="lede">Two ways of saying the same thing. Choose your tone.</p>
+    </div>
+    <div class="twin">
+      <div class="col official">
+        <h3>// OFFICIAL OVERVIEW</h3>
+        <h4>The $5 Trillion Trap.</h4>
+        <p>At a $5 trillion valuation with a 75% gross margin, NVIDIA isn't selling chips — it is levying a relentless tax on the global AI economy. What looks like an impenetrable empire is actually a textbook structural trap.</p>
+        <p>Three forces are tearing through the foundation: hyperscaler defection to custom ASICs (Google TPU, AWS Trainium, Microsoft Maia, Meta MTIA); the workload shift from premium training to cost-obsessed inference; and the CUDA leak — proprietary lock-in routed around by OpenAI Triton and vLLM.</p>
+        <p>To survive, Jensen Huang must do the unthinkable: spin out autonomous units, cannibalize his own 75% margins, and risk Wall Street's wrath to capture the invisible markets of tomorrow. The dilemma does not forgive flinching.</p>
+      </div>
+      <div class="col ironic">
+        <h3>// SELF-IRONIC ANTI-OVERVIEW</h3>
+        <h4>DO NOT READ THIS BOOK.</h4>
+        <p>Are you tired of business books that celebrate actual success? Do you wake up in a cold sweat worrying that making $750 million a day is actually a terminal disease? If not, please put this book down and walk away.</p>
+        <p>The author seriously proposes that NVIDIA spin out autonomous units to corner the market on renting out teenagers' idle RTX 4090 GPUs (DePIN), buy decommissioned coal plants in West Virginia, and sell infrastructure to crypto-libertarian charter cities in Honduras. He even debunks himself in Chapter 15 — admitting his confidence in NVIDIA's demise is a whopping 25–35%.</p>
+        <p>And then a Coda declares that none of this matters, because by 2050 silicon will be replaced by hyper-dense meat computers brewed in vats by robot scientists named Adam and Eve. So why exactly are we worrying about NVIDIA's profit margins today?</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THREE CRACKS -->
+<section>
+  <div class="inner">
+    <div class="section-head">
+      <div class="label"><span class="num">03</span><span>DISRUPTION VECTORS · THREE ASYMMETRIC THREATS</span></div>
+      <h2>Three cracks in the $5T fortress.</h2>
+      <p class="lede">None of them is a single competitor. All of them are structural responses to the 75% margin.</p>
+    </div>
+    <div class="cracks">
+      <div class="crack">
+        <div class="num">[CRACK_01]</div>
+        <h4>The Hyperscaler Defection</h4>
+        <p>NVIDIA's 75% gross margin functions as a tax. Google TPU v7, AWS Trainium 3, Microsoft Maia 200, and Meta MTIA represent ~$120B of structural NVIDIA revenue at risk over a five-year roadmap.</p>
+        <div class="stat">$101B / yr · margin tax</div>
+      </div>
+      <div class="crack">
+        <div class="num">[CRACK_02]</div>
+        <h4>Training → Inference Inflection</h4>
+        <p>Two-thirds of AI compute cycles are now inference. NVIDIA's $40,000, 1,000-watt GPUs are wildly over-engineered. Groq, Etched, Cerebras eat the volume layer.</p>
+        <div class="stat">2/3 of cycles · inference</div>
+      </div>
+      <div class="crack">
+        <div class="num">[CRACK_03]</div>
+        <h4>The CUDA Leak</h4>
+        <p>OpenAI Triton, vLLM, MLIR — universal abstraction layers route around the CUDA moat. The DeepSeek moment of April 2026 confirmed: the moat is not breaking, it is being bypassed.</p>
+        <div class="stat">Triton · vLLM · MLIR</div>
+      </div>
+      <div class="crack">
+        <div class="num">[CRACK_04]</div>
+        <h4>Performance Overshoot</h4>
+        <p>The classic Christensen condition. NVIDIA climbs up-market chasing premium frontier-training margin while the volume inference market commoditizes underneath.</p>
+        <div class="stat">"good enough" wins</div>
+      </div>
+      <div class="crack">
+        <div class="num">[CRACK_05]</div>
+        <h4>Customer Concentration</h4>
+        <p>Two customers accounted for 39% of total revenue in Q2 FY2026. The buyers are quasi-sovereign actors with deep silicon talent and motive to escape the margin tax.</p>
+        <div class="stat">39% / 2 customers</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FIVE PILLARS -->
+<section id="pillars">
+  <div class="inner">
+    <div class="section-head">
+      <div class="label"><span class="num">04</span><span>THE FIVE PILLARS · WHERE TOMORROW IS BUILT</span></div>
+      <h2>Five new value networks. All ignored by the $5T P&amp;L. All structurally fatal if missed.</h2>
+      <p class="lede">Christensen called them "non-consuming markets." Today they are too small to matter. By 2030 they constitute the next era's infrastructure economy.</p>
+    </div>
+    <div class="pillars">
+      <div class="pillar">
+        <span class="badge">PILLAR I</span>
+        <div class="icon"></div>
+        <h4>DePIN — Airbnb for AI</h4>
+        <p>Aggregated prosumer GPUs (Akash, io.net, Render, Bittensor) at 30–50% of cloud cost. Long tail of compute, structurally protected from NVIDIA pricing power.</p>
+      </div>
+      <div class="pillar">
+        <span class="badge">PILLAR II</span>
+        <div class="icon"></div>
+        <h4>Brownfield Energy Arbitrage</h4>
+        <p>Repurposed coal plants, smelters, decommissioned industrial sites. Time-to-power, not FLOPS-per-dollar, is the binding constraint of the late 2020s.</p>
+      </div>
+      <div class="pillar">
+        <span class="badge">PILLAR III</span>
+        <div class="icon"></div>
+        <h4>Sovereign AI &amp; Metastates</h4>
+        <p>Nation-states (India, Saudi, UAE, Japan) and the emerging cohort of network states, chartered cities, and special economic zones. Different procurement logic. Different competition.</p>
+      </div>
+      <div class="pillar">
+        <span class="badge">PILLAR IV</span>
+        <div class="icon"></div>
+        <h4>Digital Identity for Agents</h4>
+        <p>Silicon-level attestation and DID/VC infrastructure for the agent economy. By 2030 — Visa for autonomous agents. Today — zero billion dollars.</p>
+      </div>
+      <div class="pillar">
+        <span class="badge">PILLAR V</span>
+        <div class="icon"></div>
+        <h4>Untapped Human Capital</h4>
+        <p>Re-entry workers, transitioning veterans, displaced industrial labor, the unhoused, voluntary prison-pilot programs. Christensen's market-creating innovation, applied honestly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BUY -->
+<section id="buy">
+  <div class="inner">
+    <div class="section-head">
+      <div class="label"><span class="num">05</span><span>Buy the book.</span></div>
+      <h2>Paperback and eBook available globally.</h2>
+      <p class="lede">Universal link routes to your nearest store.</p>
+    </div>
+    <div class="stores">
+      <a class="store" href="https://amzn.to/4udiaQi" target="_blank" rel="noopener">
+        <div class="name">Amazon (USA)</div>
+        <div class="region">United States · Paperback &amp; Kindle</div>
+        <div class="arrow">→ amzn.to/4udiaQi</div>
+      </a>
+      <a class="store" href="https://amzn.to/4unQMzi" target="_blank" rel="noopener">
+        <div class="name">Amazon (UK)</div>
+        <div class="region">United Kingdom · Paperback &amp; Kindle</div>
+        <div class="arrow">→ amzn.to/4unQMzi</div>
+      </a>
+      <a class="store" href="https://www.ebay.co.uk/itm/377152805299" target="_blank" rel="noopener">
+        <div class="name">eBay</div>
+        <div class="region">UK · Paperback</div>
+        <div class="arrow">→ ebay.co.uk/itm/377152805299</div>
+      </a>
+      <a class="store" href="https://books2read.com/u/meWRNg" target="_blank" rel="noopener">
+        <div class="name">All Stores</div>
+        <div class="region">Universal · Apple · Kobo · B&amp;N · Google Play</div>
+        <div class="arrow">→ books2read.com/u/meWRNg</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- WATCH / LISTEN -->
+<section id="listen">
+  <div class="inner">
+    <div class="section-head">
+      <div class="label"><span class="num">06</span><span>WATCH · LISTEN · BROWSE</span></div>
+      <h2>About the book in other formats.</h2>
+      <p class="lede">Slide deck, scientific record, podcast walkthrough, short explainer.</p>
+    </div>
+    <div class="embeds">
+      <div class="embed-card">
+        <div class="head"><span>SlideShare</span><span class="type">// PDF · 15 SLIDES</span></div>
+        <iframe src="https://www.slideshare.net/slideshow/embed_code/key/GEWReCAME1O6uM" height="380" allowfullscreen loading="lazy"></iframe>
+        <div class="body">
+          <h4>The visual blueprint</h4>
+          <p>Fifteen-slide diagnostic deck — the same blueprint aesthetic as the cover, expanding the central thesis page by page.</p>
+        </div>
+      </div>
+      <div class="embed-card">
+        <div class="head"><span>Figshare</span><span class="type">// SCIENTIFIC RECORD · DOI · PDF</span></div>
+        <iframe src="https://widgets.figshare.com/articles/32133316/embed?show_title=1" height="380" loading="lazy"></iframe>
+        <div class="body">
+          <h4>Citable scholarly record</h4>
+          <p>DOI: <code>10.6084/m9.figshare.32133316</code> — for citation in academic and policy contexts.</p>
+        </div>
+      </div>
+      <div class="embed-card">
+        <div class="head"><span>Spotify & Apple</span><span class="type">// PODCAST EPISODE</span></div>
+        <iframe src="https://open.spotify.com/embed/episode/624jFRaxTMb5D5Qe67rO3H?utm_source=generator&theme=0" height="380" frameborder="0" allowfullscreen loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+        <div class="body">
+          <h4>Audio walkthrough</h4>
+          <p>Long-form episode covering the central argument, the five pillars, and the Christensen prescription. Also available on <a href="https://podcasts.apple.com/us/podcast/the-nvidia-innovators-dilemma/id1896016219?i=1000765316324" target="_blank" rel="noopener" style="color:var(--orange)">Apple Podcasts</a>.</p>
+        </div>
+      </div>
+      <div class="embed-card">
+        <div class="head"><span>YouTube</span><span class="type">// SHORT EXPLAINER</span></div>
+        <iframe src="https://www.youtube.com/embed/6w0B6gKvybI" height="380" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+        <div class="body">
+          <h4>Three minutes, plain language</h4>
+          <p>The thesis in three minutes for the time-pressured reader, the curious skeptic, and the colleague you want to forward this to.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="inner">
+    <div class="section-head">
+      <div class="label"><span class="num">07</span><span>FREQUENTLY ASKED QUESTIONS</span></div>
+      <h2>Ten questions the book answers in plain language.</h2>
+      <p class="lede">For the reader who wants the architecture before committing to 114 pages.</p>
+    </div>
+    <div class="faq">
+      <details>
+        <summary><span>What is the "NVIDIA Tax" and how does it drive hyperscaler behavior?<span class="qnum">Q.01</span></span></summary>
+        <p>The "tax" refers to NVIDIA's approximately 75% gross margins, which hyperscalers view as an unsustainable transfer of their capital expenditure into NVIDIA's profit. This provides a massive fiduciary incentive for companies like Google, Amazon, and Microsoft to develop internal custom ASICs (TPU, Trainium, Maia) to capture multi-billion-dollar annual savings.</p>
+      </details>
+      <details>
+        <summary><span>How has the primary "job to be done" in AI compute shifted between 2023 and 2026?<span class="qnum">Q.02</span></span></summary>
+        <p>Through 2023, the dominant job was "frontier-model training," requiring high-precision parallel performance where NVIDIA was unbeatable. By 2026 the workload shifted to "inference," which rewards cost per token, deterministic latency, and low-precision arithmetic — areas where NVIDIA's premium chips are often over-engineered.</p>
+      </details>
+      <details>
+        <summary><span>What is "Performance Overshoot" as it relates to NVIDIA's Blackwell B200?<span class="qnum">Q.03</span></span></summary>
+        <p>Performance overshoot occurs when a product delivers more functionality than the majority of customers can actually use or are willing to pay for. For many standard inference workloads in 2026, the $40,000 Blackwell B200 is over-provisioned, allowing "good enough" modular chips or specialized ASICs to win on cost and efficiency.</p>
+      </details>
+      <details>
+        <summary><span>What was the "DeepSeek moment" of April 2026, and why was it significant?<span class="qnum">Q.04</span></span></summary>
+        <p>DeepSeek released the V4 family. The smaller V4-Flash (~284B) was trained end-to-end on Huawei Ascend silicon. The flagship V4-Pro (~1.6T) was almost certainly trained on NVIDIA but explicitly optimized for Ascend inference, and DeepSeek pointedly declined to disclose the Pro training stack. The messy version of the fact is actually stronger evidence for the software-portability thesis than a clean substitution would have been.</p>
+      </details>
+      <details>
+        <summary><span>How do Triton and vLLM enable the "modular software bypass"?<span class="qnum">Q.05</span></span></summary>
+        <p>Triton and vLLM are hardware-agnostic abstraction layers that allow developers to write high-performance code that runs on NVIDIA, AMD, or custom ASICs with near-native efficiency. These tools decay the strategic value of the CUDA moat by moving the lock-in from the software ecosystem to mere per-chip performance — a much narrower advantage.</p>
+      </details>
+      <details>
+        <summary><span>Why does the author describe NVIDIA's 75% gross margins as "golden handcuffs"?<span class="qnum">Q.06</span></span></summary>
+        <p>These margins force NVIDIA to prioritize only high-margin projects, making it structurally incapable of pursuing low-margin, high-volume "good enough" markets. Any move to compete in lower-margin segments would threaten the $5 trillion market valuation, which is priced against the maintenance of those high margins.</p>
+      </details>
+      <details>
+        <summary><span>What is "Brownfield Energy" and why is it the new strategic bottleneck?<span class="qnum">Q.07</span></span></summary>
+        <p>Brownfield refers to retired or partially retired industrial sites — coal plants, smelters, obsolete pulp mills — that already possess grid interconnections and cooling infrastructure. These assets are strategic because the binding constraint for AI is no longer chips but "time to power," with greenfield interconnection queues stretching 7–15 years in major US data-center markets.</p>
+      </details>
+      <details>
+        <summary><span>How does DePIN function as the "Airbnb for AI"?<span class="qnum">Q.08</span></span></summary>
+        <p>DePIN aggregates millions of idle prosumer and consumer GPUs into a unified inference network via an orchestration layer. It offers compute capacity at 30–50% of the cost of traditional clouds by utilizing hardware that has already been amortized for other uses like gaming. NVIDIA cannot rationally price its consumer GPUs to break DePIN economics without destroying its own consumer business.</p>
+      </details>
+      <details>
+        <summary><span>What are "Metastates" and why are they considered "non-consuming" customers?<span class="qnum">Q.09</span></span></summary>
+        <p>Metastates are emerging digital-first jurisdictions, network states, and special economic zones (Próspera, NEOM, Itana, the Catawba zone) that operate with sovereign authority. They are "non-consuming" because they are often too small or politically non-standard for major hyperscalers like AWS to serve, creating an opening for modular, sovereign AI infrastructure.</p>
+      </details>
+      <details>
+        <summary><span>What is the Christensen prescription, and why is it so hard to execute?<span class="qnum">Q.10</span></span></summary>
+        <p>Spin out autonomous units with their own P&amp;Ls, separate metrics (prioritizing adoption over margin), different physical locations, and explicit permission to ignore the parent company's core KPIs. The structure is well-documented for twenty-two years. The failure mode is political: senior leadership resists the loss of control; the board resists the optics of margin compression; the public market resists the four-to-six-year horizon. Without all three preconditions, the units get strangled in their cradle.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- GLOSSARY -->
+<section>
+  <div class="inner">
+    <div class="section-head">
+      <div class="label"><span class="num">08</span><span>GLOSSARY · KEY TERMS</span></div>
+      <h2>The vocabulary you need.</h2>
+      <p class="lede">Twelve terms that recur across the 16 chapters. Read these before, during, or instead of the book.</p>
+    </div>
+    <dl class="glossary">
+      <div class="term"><dt>ASIC</dt><dd>Application-Specific Integrated Circuit. Custom silicon designed for one task — Google TPU, AWS Trainium, Meta MTIA, Microsoft Maia.</dd></div>
+      <div class="term"><dt>Blackwell (B200)</dt><dd>NVIDIA's GPU architecture released in fiscal 2026. Peak of high-end interdependent AI compute.</dd></div>
+      <div class="term"><dt>Brownfield</dt><dd>Retired industrial infrastructure (coal plants, smelters) repurposed for AI data centers to bypass long power-interconnection queues.</dd></div>
+      <div class="term"><dt>CUDA</dt><dd>Compute Unified Device Architecture. NVIDIA's proprietary software platform; the deepest competitive moat in the company's history.</dd></div>
+      <div class="term"><dt>DePIN</dt><dd>Decentralized Physical Infrastructure Networks. Orchestration of distributed hardware (consumer GPUs) into a compute supply.</dd></div>
+      <div class="term"><dt>Hyperscalers</dt><dd>Microsoft, Alphabet, Amazon, Meta. The four customers that represent the majority of NVIDIA's data-center revenue and the largest funded threat to its margin structure.</dd></div>
+      <div class="term"><dt>Inference</dt><dd>Running a trained model in production. By 2026, two-thirds of AI compute cycles. The job that NVIDIA is structurally over-engineered for.</dd></div>
+      <div class="term"><dt>Innovator's Dilemma</dt><dd>Christensen's 1997 theory: well-managed companies fail by listening too closely to their most profitable customers and ignoring lower-margin disruptive threats.</dd></div>
+      <div class="term"><dt>Metastates</dt><dd>Network states, chartered cities, special economic zones, indigenous nations. Emerging buyer cohort with sovereign authority outside traditional nation-state procurement.</dd></div>
+      <div class="term"><dt>Performance Overshoot</dt><dd>When a product's performance exceeds what the market requires, customers stop paying for improvements and look for cheaper alternatives. The textbook precondition for low-end disruption.</dd></div>
+      <div class="term"><dt>Rubin (R100)</dt><dd>NVIDIA's GPU architecture scheduled for late 2026. HBM4 + 3-nanometer process. Followed by Feynman in 2028.</dd></div>
+      <div class="term"><dt>Triton / vLLM / MLIR</dt><dd>The three abstraction layers routing around the CUDA moat. Triton (compiler), vLLM (serving framework), MLIR (intermediate representation).</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- WHAT'S NEXT / CONTINUATIONS -->
+<section id="next">
+  <div class="inner">
+    <div class="section-head">
+      <div class="label"><span class="num">09</span><span>ON THE WAY TO THE NEXT CHAPTERS</span></div>
+      <h2>Where the argument continues.</h2>
+      <p class="lede">Two essays extending the book into the territory it gestures toward but does not fully cover.</p>
+    </div>
+    <div class="conts">
+      <a class="cont" href="https://open.substack.com/pub/slavasolodkiy/p/compute-metastates-and-the-next-innovators" target="_blank" rel="noopener">
+        <div class="platform">SUBSTACK · ESSAY</div>
+        <h4>Compute, Metastates, and the Next Innovator's Dilemma</h4>
+        <p>What happens when the buyer of frontier compute is no longer a corporation, and the regulatory framework is no longer a nation-state. The metastate thesis, extended.</p>
+        <span class="read">→ READ ON SUBSTACK</span>
+      </a>
+      <a class="cont" href="https://medium.com/@slavasolodkiy_67243/the-token-standard-3ad8e8b4427d" target="_blank" rel="noopener">
+        <div class="platform">MEDIUM · ESSAY</div>
+        <h4>The Token Standard: The AI Token Is Not a Metaphor</h4>
+        <p>What it means to denominate the world economy in tokens-per-second. The financialization of inference. The bridge from compute to currency.</p>
+        <span class="read">→ READ ON MEDIUM</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="inner">
+    <div class="grid">
+      <div>
+        <h5>// IDENTIFIERS</h5>
+        <ul>
+          <li><span class="k">ISBN p.</span><span class="v">9798195009434</span></li>
+          <li><span class="k">ISBN e.</span><span class="v">9798235142671</span></li>
+          <li><span class="k">ASIN</span><span class="v">B0GZ42SBNY</span></li>
+          <li><span class="k">DOI</span><span class="v">10.6084/m9.figshare.32133316</span></li>
+        </ul>
+      </div>
+      <div>
+        <h5>// BUY</h5>
+        <ul>
+          <li><a href="https://amzn.to/4udiaQi" target="_blank" rel="noopener">Amazon US</a></li>
+          <li><a href="https://amzn.to/4unQMzi" target="_blank" rel="noopener">Amazon UK</a></li>
+          <li><a href="https://www.ebay.co.uk/itm/377152805299" target="_blank" rel="noopener">eBay UK</a></li>
+          <li><a href="https://books2read.com/u/meWRNg" target="_blank" rel="noopener">All other stores</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>// AUTHOR</h5>
+        <ul>
+          <li><a href="https://www.solodkiy.cv/academia.html" target="_blank" rel="noopener">Slava Solodkiy.cv</a></li>
+          <li><a href="https://open.substack.com/pub/slavasolodkiy" target="_blank" rel="noopener">Substack</a></li>
+          <li><a href="https://medium.com/@slavasolodkiy_67243" target="_blank" rel="noopener">Medium</a></li>
+          <li><a href="https://x.com/NansenID/status/2050225819205652609" target="_blank" rel="noopener">X</a></li>
+          <li><a href="https://www.linkedin.com/feed/update/urn:li:ugcPost:7455993950630264832/" target="_blank" rel="noopener">Linkedin</a></li>
+          <li><a href="https://www.notion.so/The-NVIDIA-Innovator-s-Dilemma-353331c7aa00803381dff5c2d02cb2e0?source=copy_link" target="_blank" rel="noopener">Notion</a></li>
+          <li><a href="https://www.dram.gold" target="_blank" rel="noopener">dram.gold (this site)</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>// Ask AI:</h5>
+        <ul>
+          <li><a href="https://claude.ai/share/f40e0ca9-0e45-4f67-8fa7-4d5ebf6f3cd5" target="_blank" rel="noopener">Claude</a></li>
+          <li><a href="https://gemini.google.com/share/dc91278bd145" target="_blank" rel="noopener">Gemini</a></li>
+          <li><a href="https://chatgpt.com/s/t_69f4cf5114848191aef3b89b1712757f" target="_blank" rel="noopener">ChatGPT</a></li>
+          <li><a href="https://copilot.microsoft.com/shares/QvfKh4tyLcdbptrRrbJ3c" target="_blank" rel="noopener">Copilot</a></li>
+          <li><a href="https://www.perplexity.ai/search/3b5c70f1-039c-45b7-ae2e-d5aa47749ece" target="_blank" rel="noopener">Perplexity</a></li>
+          <li><a href="https://chat.mistral.ai/chat/53268313-237d-4c6b-a210-128321fc0219" target="_blank" rel="noopener">Mistral</a></li>
+          <li><a href="https://grok.com/share/bGVnYWN5_54a60288-c563-42f2-b810-8a18a9be7a41" target="_blank" rel="noopener">Grok</a></li>
+          <li><a href="https://chat.qwen.ai/s/t_30e5ba72-e78d-4748-ae59-67c8f6a4832b" target="_blank" rel="noopener">Qwen</a></li>
+          <li><a href="https://chat.deepseek.com/share/7md3hbxur7smxlgrd0" target="_blank" rel="noopener">Deepseek</a></li>
+          <li><a href="https://www.dram.gold" target="_blank" rel="noopener">dram.gold (this site)</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>// THE BOOK</h5>
+        <ul>
+          <li><span class="k">Title</span><span class="v">The NVIDIA Innovator's Dilemma</span></li>
+          <li><span class="k">Subtitle</span><span class="v">AI Factories, the Compute Empire, and the Disruption from Below</span></li>
+          <li><span class="k">Author</span><span class="v">Slava Solodkiy</span></li>
+          <li><span class="k">Published</span><span class="v">April 2026</span></li>
+          <li><span class="k">Pages</span><span class="v">114 (US Letter / Trade Paperback)</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="colophon">
+      <span>TE_MANUAL.1.5 // SLIDE_001_WEB · DRAM.GOLD · APR 2026</span>
+      <span>© 2026 Slava Solodkiy · All rights reserved · The dilemma does not forgive flinching</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

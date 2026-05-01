@@ -36,8 +36,7 @@ export interface Translations {
     stat3Key: string; stat3Val: string; stat3Ctx: string;
     stat4Key: string; stat4Val: string; stat4Ctx: string;
     bodyTitle: string; body1: string; body2: string; body3: string;
-    pullQuote: string;
-    resourcesTitle: string;
+    pullQuote: string; resourcesTitle: string;
   };
   quiz: {
     tag: string; title: string; subtitle: string;
@@ -58,41 +57,59 @@ export interface Translations {
   common: { next: string; back: string; flip: string; close: string };
 }
 
-const DISRUPTIONS_EN = {
-  disruption1Title: "The CUDA Leak",
+// Shared analytical body content — stays in English (source material)
+const D_BODIES = {
   disruption1Body: "NVIDIA's proprietary CUDA ecosystem — 6M developers, 20 years of tooling — is being bypassed by open alternatives like ROCm, Triton, and MLIR that abstract away hardware dependence.",
   disruption1Stat: "6M CUDA DEVS AT RISK",
-  disruption2Title: "The Workload Shift",
-  disruption2Body: "The transition from training to inference rewrites the hardware requirements. Inference favors lower-cost distributed chips over monolithic H100 clusters. NVIDIA optimized for the wrong workload.",
+  disruption2Body: "The transition from training to inference rewrites hardware requirements. Inference favors lower-cost distributed chips over monolithic H100 clusters. NVIDIA optimized for the wrong workload.",
   disruption2Stat: "2/3 AI IS NOW INFERENCE",
-  disruption3Title: "Hyperscaler Defection",
   disruption3Body: "Amazon (Trainium), Google (TPU), Microsoft (Maia), Meta (MTIA) — every major hyperscaler is designing around NVIDIA. These ASICs will displace 20–30% of datacenter revenue by 2027.",
   disruption3Stat: "4 HYPERSCALERS BUILDING ASICs",
-  disruption4Title: "Zero-Billion Markets",
   disruption4Body: "NVIDIA cannot serve the long tail of AI: edge inference, embedded AI, DePIN networks, sovereign AI. These markets require cheap power-efficient chips — the opposite of H100.",
   disruption4Stat: "$500B UNADDRESSED MARKET",
-  disruption5Title: "The Biological Coda",
   disruption5Body: "DNA-based computing and neuromorphic architectures offer 9× better memory density per joule than silicon DRAM. The next generation of AI hardware may not use GPU or DRAM at all.",
   disruption5Stat: "9× MEMORY DENSITY GAIN",
 };
 
-const PILLARS_EN = {
-  pillar1Title: "DePIN Networks",
+const P_BODIES = {
   pillar1Body: "Decentralized Physical Infrastructure Networks aggregate idle consumer GPUs into distributed compute clouds. Render, io.net and Akash undercut NVIDIA cloud pricing by 80%.",
-  pillar1Badge: "DECENTRALIZED",
-  pillar2Title: "Brownfield Energy",
   pillar2Body: "Stranded energy assets — oil fields, gas flares, hydroelectric — become competitive AI compute sites when paired with cheap power-efficient non-NVIDIA chips.",
-  pillar2Badge: "ENERGY ARBITRAGE",
-  pillar3Title: "Sovereign AI",
   pillar3Body: "Nations and enterprises are building inference infrastructure that deliberately avoids US-controlled supply chains. RISC-V, open silicon, and local foundries are the foundation.",
-  pillar3Badge: "GEOPOLITICAL",
-  pillar4Title: "Digital Identity",
   pillar4Body: "AI agents require verified persistent digital identities. The infrastructure layer — blockchain attestation, zero-knowledge proofs — creates compute demand outside NVIDIA's stack.",
-  pillar4Badge: "IDENTITY LAYER",
-  pillar5Title: "Human Capital",
   pillar5Body: "The talent and institutional knowledge embedded in NVIDIA's 30,000-person workforce is non-transferable. As commoditization erodes margins, retaining this capital becomes existential.",
-  pillar5Badge: "TALENT MOAT",
 };
+
+type BookSection = Pick<Translations["book"],
+  | "disruption1Title" | "disruption1Body" | "disruption1Stat"
+  | "disruption2Title" | "disruption2Body" | "disruption2Stat"
+  | "disruption3Title" | "disruption3Body" | "disruption3Stat"
+  | "disruption4Title" | "disruption4Body" | "disruption4Stat"
+  | "disruption5Title" | "disruption5Body" | "disruption5Stat"
+  | "pillar1Title" | "pillar1Body" | "pillar1Badge"
+  | "pillar2Title" | "pillar2Body" | "pillar2Badge"
+  | "pillar3Title" | "pillar3Body" | "pillar3Badge"
+  | "pillar4Title" | "pillar4Body" | "pillar4Badge"
+  | "pillar5Title" | "pillar5Body" | "pillar5Badge"
+>;
+
+function bookSection(o: {
+  d1: string; d2: string; d3: string; d4: string; d5: string;
+  p1: string; p2: string; p3: string; p4: string; p5: string;
+  b1: string; b2: string; b3: string; b4: string; b5: string;
+}): BookSection {
+  return {
+    disruption1Title: o.d1, ...D_BODIES,
+    disruption2Title: o.d2,
+    disruption3Title: o.d3,
+    disruption4Title: o.d4,
+    disruption5Title: o.d5,
+    pillar1Title: o.p1, pillar1Badge: o.b1, ...P_BODIES,
+    pillar2Title: o.p2, pillar2Badge: o.b2,
+    pillar3Title: o.p3, pillar3Badge: o.b3,
+    pillar4Title: o.p4, pillar4Badge: o.b4,
+    pillar5Title: o.p5, pillar5Badge: o.b5,
+  };
+}
 
 const en: Translations = {
   tabs: { home: "HOME", book: "BOOK", dram: "DRAM", quiz: "QUIZ", settings: "SET" },
@@ -118,10 +135,13 @@ const en: Translations = {
     ironicSubtitle: "SELF-IRONIC ANTI-OVERVIEW",
     ironicBody1: "Are you tired of business books that celebrate actual success? Do you wake up in a cold sweat worrying that making $750 million a day is actually a terminal disease?",
     ironicBody2: "Slava Solodkiy — writing from Shoreditch — attempts to tell you why NVIDIA is doomed. Why? Because they are too good. Because they have a grotesque 75% gross margin.",
-    ironicBody3: "Conclusion: If you enjoy the agonizing pain of watching a $5 trillion company successfully sell $40,000 chips, just read NVIDIA's quarterly earnings reports.",
+    ironicBody3: "Conclusion: If you enjoy watching a $5 trillion company successfully sell $40,000 chips, just read NVIDIA's quarterly earnings reports.",
     ironicPullQuote: "\"The author seriously proposes that NVIDIA should spin out autonomous units to corner the market on renting teenagers' idle RTX 4090s.\"",
-    ...DISRUPTIONS_EN,
-    ...PILLARS_EN,
+    ...bookSection({
+      d1: "The CUDA Leak", d2: "The Workload Shift", d3: "Hyperscaler Defection", d4: "Zero-Billion Markets", d5: "The Biological Coda",
+      p1: "DePIN Networks", p2: "Brownfield Energy", p3: "Sovereign AI", p4: "Digital Identity", p5: "Human Capital",
+      b1: "DECENTRALIZED", b2: "ENERGY ARBITRAGE", b3: "GEOPOLITICAL", b4: "IDENTITY LAYER", b5: "TALENT MOAT",
+    }),
   },
   dram: {
     tag: "// ESSAY · MEMORY ECONOMICS", title: "DRAM IS\nTHE NEW\nGOLD.", subtitle: "Why DRAM has become the binding constraint on AI infrastructure.",
@@ -181,9 +201,12 @@ const de: Translations = {
     ironicBody1: "Sind Sie es leid, Geschäftsbücher zu lesen, die tatsächlichen Erfolg feiern? Wachen Sie nachts schweißgebadet auf und machen sich Sorgen, dass 750 Millionen Dollar täglich zu verdienen eigentlich eine unheilbare Krankheit ist?",
     ironicBody2: "Slava Solodkiy — schreibend aus Shoreditch — versucht Ihnen zu erklären, warum NVIDIA dem Untergang geweiht ist. Warum? Weil sie zu gut sind. Weil sie eine groteske Bruttomarge von 75% haben.",
     ironicBody3: "Fazit: Wenn Sie den quälenden Schmerz genießen, einem 5-Billionen-Dollar-Unternehmen dabei zuzusehen, wie es erfolgreich 40.000-Dollar-Chips verkauft, lesen Sie einfach NVIDIAs Quartalsberichte.",
-    ironicPullQuote: "\"Der Autor schlägt ernsthaft vor, dass NVIDIA autonome Einheiten ausgliedern sollte, um den Markt für die Vermietung von ungenutzten RTX 4090 von Teenagern zu dominieren.\"",
-    ...DISRUPTIONS_EN,
-    ...PILLARS_EN,
+    ironicPullQuote: "\"Der Autor schlägt ernsthaft vor, dass NVIDIA autonome Einheiten ausgliedern sollte, um den Markt für die Vermietung ungenutzter RTX 4090 von Teenagern zu dominieren.\"",
+    ...bookSection({
+      d1: "Der CUDA-Verlust", d2: "Die Workload-Verschiebung", d3: "Hyperscaler-Abwanderung", d4: "Null-Milliarden-Märkte", d5: "Die biologische Coda",
+      p1: "DePIN-Netzwerke", p2: "Brownfield-Energie", p3: "Souveräne KI", p4: "Digitale Identität", p5: "Humankapital",
+      b1: "DEZENTRAL", b2: "ENERGIEARBITRAGE", b3: "GEOPOLITISCH", b4: "IDENTITÄTSSCHICHT", b5: "TALENTMOAT",
+    }),
   },
   dram: {
     tag: "// ESSAY · SPEICHERÖKONOMIE", title: "DRAM IST\nDAS NEUE\nGOLD.", subtitle: "Warum DRAM zur bindenden Einschränkung der KI-Infrastruktur wurde.",
@@ -236,16 +259,19 @@ const fr: Translations = {
     disruptionLabel: "// FISSURE", pillarLabel: "// PILIER",
     readMore: "LIRE PLUS", readLess: "MOINS AFFICHER",
     overviewBody1: "Certaines catastrophes commerciales n'arrivent qu'aux entreprises vraiment excellentes. En ce moment, NVIDIA exécute la catastrophe la plus brillante de l'histoire de l'informatique.",
-    overviewBody2: "Avec une valorisation de 5 000 milliards de dollars et une marge brute stupéfiante de 75%, NVIDIA ne se contente pas de vendre des puces — il prélève une taxe implacable sur l'économie mondiale de l'IA. Mais ce qui ressemble à un empire technologique impénétrable est en réalité un piège structurel.",
+    overviewBody2: "Avec une valorisation de 5 000 milliards de dollars et une marge brute de 75%, NVIDIA ne se contente pas de vendre des puces — il prélève une taxe implacable sur l'économie mondiale de l'IA. Mais ce qui ressemble à un empire technologique impénétrable est en réalité un piège structurel.",
     overviewBody3: "S'appuyant sur le cadre légendaire de Clayton Christensen, ce livre révèle pourquoi les forces mêmes qui ont bâti le monopole de NVIDIA sont exactement ce qui le démantelera.",
     overviewPullQuote: "NVIDIA n'est pas en difficulté malgré son excellence ; il est en difficulté à cause d'elle.",
     ironicSubtitle: "ANTI-VUE D'ENSEMBLE AUTO-IRONIQUE",
     ironicBody1: "Êtes-vous fatigué des livres d'affaires qui célèbrent le vrai succès ? Vous réveillez-vous en sueur en vous inquiétant que gagner 750 millions de dollars par jour est en réalité une maladie terminale ?",
-    ironicBody2: "Slava Solodkiy — écrivant depuis Shoreditch — tente de vous expliquer pourquoi NVIDIA est condamné. Pourquoi ? Parce qu'ils sont trop bons. Parce qu'ils ont une marge brute grotesque de 75%.",
+    ironicBody2: "Slava Solodkiy — écrivant depuis Shoreditch — tente de vous expliquer pourquoi NVIDIA est condamné. Parce qu'ils sont trop bons. Parce qu'ils ont une marge brute grotesque de 75%.",
     ironicBody3: "Conclusion : Si vous aimez regarder une entreprise de 5 000 milliards vendre avec succès des puces à 40 000 dollars, lisez simplement les rapports trimestriels de NVIDIA.",
     ironicPullQuote: "\"L'auteur propose sérieusement que NVIDIA crée des unités autonomes pour s'emparer du marché de la location des RTX 4090 inactives des adolescents.\"",
-    ...DISRUPTIONS_EN,
-    ...PILLARS_EN,
+    ...bookSection({
+      d1: "La Fuite CUDA", d2: "Le Changement de Charge de Travail", d3: "Défection des Hyperscalers", d4: "Marchés Zéro-Milliard", d5: "La Coda Biologique",
+      p1: "Réseaux DePIN", p2: "Énergie Brownfield", p3: "IA Souveraine", p4: "Identité Numérique", p5: "Capital Humain",
+      b1: "DÉCENTRALISÉ", b2: "ARBITRAGE ÉNERGIE", b3: "GÉOPOLITIQUE", b4: "COUCHE IDENTITÉ", b5: "FOSSÉ DES TALENTS",
+    }),
   },
   dram: {
     tag: "// ESSAI · ÉCONOMIE DE LA MÉMOIRE", title: "LA DRAM EST\nLE NOUVEAU\nOR.", subtitle: "Pourquoi la DRAM est devenue la contrainte liante de l'infrastructure IA.",
@@ -298,7 +324,7 @@ const it: Translations = {
     disruptionLabel: "// CREPA", pillarLabel: "// PILASTRO",
     readMore: "LEGGI ALTRO", readLess: "MOSTRA MENO",
     overviewBody1: "Alcune catastrofi aziendali accadono solo alle aziende veramente eccellenti. In questo momento, NVIDIA sta eseguendo la catastrofe più brillante della storia dell'informatica.",
-    overviewBody2: "Con una valutazione di 5 trilioni di dollari e un margine lordo del 75%, NVIDIA non vende solo chip — impone una tassa inesorabile sull'economia globale dell'IA. Ma quello che sembra un impero tecnologico impenetrabile è in realtà una trappola strutturale.",
+    overviewBody2: "Con una valutazione di 5 trilioni di dollari e un margine lordo del 75%, NVIDIA non vende solo chip — impone una tassa inesorabile sull'economia globale dell'IA. Ma quello che sembra un impero impenetrabile è in realtà una trappola strutturale.",
     overviewBody3: "Basandosi sul leggendario framework di Clayton Christensen, questo libro rivela perché le forze stesse che hanno costruito il monopolio di NVIDIA sono esattamente quelle che lo smanteleranno.",
     overviewPullQuote: "NVIDIA non è in difficoltà nonostante la sua eccellenza; è in difficoltà a causa di essa.",
     ironicSubtitle: "ANTI-PANORAMICA AUTO-IRONICA",
@@ -306,8 +332,11 @@ const it: Translations = {
     ironicBody2: "Slava Solodkiy — scrivendo da Shoreditch — cerca di spiegarti perché NVIDIA è condannata. Perché? Perché sono troppo bravi. Perché hanno un margine lordo del 75%.",
     ironicBody3: "Conclusione: Se ti piace guardare un'azienda da 5 trilioni vendere con successo chip da 40.000 dollari, leggi semplicemente le relazioni trimestrali di NVIDIA.",
     ironicPullQuote: "\"L'autore propone seriamente che NVIDIA crei unità autonome per dominare il mercato dell'affitto delle RTX 4090 inattive degli adolescenti.\"",
-    ...DISRUPTIONS_EN,
-    ...PILLARS_EN,
+    ...bookSection({
+      d1: "La Perdita CUDA", d2: "Il Cambiamento del Carico di Lavoro", d3: "Defezione degli Hyperscaler", d4: "Mercati Zero-Miliardi", d5: "La Coda Biologica",
+      p1: "Reti DePIN", p2: "Energia Brownfield", p3: "IA Sovrana", p4: "Identità Digitale", p5: "Capitale Umano",
+      b1: "DECENTRALIZZATO", b2: "ARBITRAGGIO ENERGETICO", b3: "GEOPOLITICO", b4: "LIVELLO IDENTITÀ", b5: "BARRIERA TALENTI",
+    }),
   },
   dram: {
     tag: "// SAGGIO · ECONOMIA DELLA MEMORIA", title: "LA DRAM È\nIL NUOVO\nORO.", subtitle: "Perché la DRAM è diventata il vincolo vincolante dell'infrastruttura IA.",
@@ -365,11 +394,14 @@ const zh: Translations = {
     overviewPullQuote: "英伟达的困境不是尽管其卓越，而是因为其卓越。",
     ironicSubtitle: "自我讽刺的反概述",
     ironicBody1: "你是否厌倦了那些庆祝真实成功的商业书籍？你是否半夜惊醒，担心每天赚7.5亿美元其实是一种绝症？",
-    ironicBody2: "斯拉瓦·索洛德基——从肖尔迪奇写作——试图告诉你为什么英伟达注定失败。为什么？因为他们太好了。因为他们有高达75%的毛利率。",
+    ironicBody2: "斯拉瓦·索洛德基——从肖尔迪奇写作——试图告诉你为什么英伟达注定失败。因为他们太好了，因为他们有高达75%的毛利率。",
     ironicBody3: "结论：如果你喜欢痛苦地看着一家5万亿美元的公司成功出售4万美元的芯片，只需阅读英伟达的季度收益报告即可。",
     ironicPullQuote: "\"作者认真地提议英伟达应该分拆自主单位，以垄断青少年闲置RTX 4090出租市场。\"",
-    ...DISRUPTIONS_EN,
-    ...PILLARS_EN,
+    ...bookSection({
+      d1: "CUDA泄漏", d2: "工作负载转移", d3: "超大规模云商叛逃", d4: "零十亿市场", d5: "生物学尾声",
+      p1: "DePIN网络", p2: "棕地能源", p3: "主权AI", p4: "数字身份", p5: "人力资本",
+      b1: "去中心化", b2: "能源套利", b3: "地缘政治", b4: "身份层", b5: "人才护城河",
+    }),
   },
   dram: {
     tag: "// 论文 · 内存经济学", title: "DRAM是\n新时代\n黄金。", subtitle: "为何DRAM成为AI基础设施的决定性约束。",
@@ -422,16 +454,19 @@ const pt: Translations = {
     disruptionLabel: "// FISSURA", pillarLabel: "// PILAR",
     readMore: "LER MAIS", readLess: "MOSTRAR MENOS",
     overviewBody1: "Algumas catástrofes empresariais só acontecem com empresas verdadeiramente excelentes. Neste momento, a NVIDIA está executando a catástrofe mais brilhante da história da computação.",
-    overviewBody2: "Com uma avaliação de $5 trilhões e uma margem bruta impressionante de 75%, a NVIDIA não está apenas vendendo chips — está cobrando um imposto implacável sobre a economia global de IA. Mas o que parece um império tecnológico impenetrável é na verdade uma armadilha estrutural.",
+    overviewBody2: "Com uma avaliação de $5 trilhões e uma margem bruta de 75%, a NVIDIA não está apenas vendendo chips — está cobrando um imposto implacável sobre a economia global de IA. O que parece um império impenetrável é na verdade uma armadilha estrutural.",
     overviewBody3: "Baseando-se no lendário framework de Clayton Christensen, este livro revela por que as próprias forças que construíram o monopólio da NVIDIA são exatamente o que o desmantelará.",
     overviewPullQuote: "A NVIDIA não está em apuros apesar de sua excelência; está em apuros por causa dela.",
     ironicSubtitle: "ANTI-VISÃO GERAL AUTO-IRÔNICA",
-    ironicBody1: "Você está cansado de livros de negócios que celebram o sucesso real? Você acorda com o suor frio preocupado que ganhar $750 milhões por dia é na verdade uma doença terminal?",
-    ironicBody2: "Slava Solodkiy — escrevendo de Shoreditch — tenta lhe dizer por que a NVIDIA está condenada. Por quê? Porque são bons demais. Porque têm uma margem bruta grotesca de 75%.",
-    ironicBody3: "Conclusão: Se você gosta de assistir uma empresa de $5 trilhões vender com sucesso chips de $40.000, basta ler os relatórios trimestrais da NVIDIA.",
+    ironicBody1: "Você está cansado de livros de negócios que celebram o sucesso real? Você acorda em suor frio preocupado que ganhar $750 milhões por dia é na verdade uma doença terminal?",
+    ironicBody2: "Slava Solodkiy — escrevendo de Shoreditch — tenta lhe dizer por que a NVIDIA está condenada. Porque são bons demais. Porque têm uma margem bruta grotesca de 75%.",
+    ironicBody3: "Conclusão: Se você gosta de assistir uma empresa de $5 trilhões vender chips de $40.000, basta ler os relatórios trimestrais da NVIDIA.",
     ironicPullQuote: "\"O autor propõe seriamente que a NVIDIA crie unidades autônomas para dominar o mercado de aluguel de RTX 4090 ociosas de adolescentes.\"",
-    ...DISRUPTIONS_EN,
-    ...PILLARS_EN,
+    ...bookSection({
+      d1: "O Vazamento CUDA", d2: "A Mudança de Carga de Trabalho", d3: "Deserção dos Hyperscalers", d4: "Mercados Zero-Bilhão", d5: "A Coda Biológica",
+      p1: "Redes DePIN", p2: "Energia Brownfield", p3: "IA Soberana", p4: "Identidade Digital", p5: "Capital Humano",
+      b1: "DESCENTRALIZADO", b2: "ARBITRAGEM DE ENERGIA", b3: "GEOPOLÍTICO", b4: "CAMADA DE IDENTIDADE", b5: "FOSSO DE TALENTOS",
+    }),
   },
   dram: {
     tag: "// ENSAIO · ECONOMIA DE MEMÓRIA", title: "DRAM É O\nNOVO\nOURO.", subtitle: "Por que a DRAM tornou-se a restrição vinculante da infraestrutura de IA.",
@@ -484,16 +519,19 @@ const es: Translations = {
     disruptionLabel: "// GRIETA", pillarLabel: "// PILAR",
     readMore: "LEER MÁS", readLess: "MOSTRAR MENOS",
     overviewBody1: "Algunas catástrofes empresariales solo ocurren en empresas verdaderamente excelentes. En este momento, NVIDIA está ejecutando la catástrofe más brillante en la historia de la informática.",
-    overviewBody2: "Con una valoración de $5 billones y un margen bruto del 75%, NVIDIA no solo vende chips — cobra un impuesto implacable a la economía global de IA. Pero lo que parece un imperio tecnológico impenetrable es en realidad una trampa estructural.",
+    overviewBody2: "Con una valoración de $5 billones y un margen bruto del 75%, NVIDIA no solo vende chips — cobra un impuesto implacable a la economía global de IA. Lo que parece un imperio impenetrable es en realidad una trampa estructural.",
     overviewBody3: "Basándose en el legendario marco de Clayton Christensen, este libro revela por qué las mismas fuerzas que construyeron el monopolio de NVIDIA son exactamente lo que lo desmantelará.",
     overviewPullQuote: "NVIDIA no está en apuros a pesar de su excelencia; está en apuros a causa de ella.",
     ironicSubtitle: "ANTI-RESUMEN AUTO-IRÓNICO",
     ironicBody1: "¿Estás cansado de los libros de negocios que celebran el éxito real? ¿Te despiertas sudando frío preocupado de que ganar $750 millones al día sea en realidad una enfermedad terminal?",
-    ironicBody2: "Slava Solodkiy — escribiendo desde Shoreditch — intenta decirte por qué NVIDIA está condenada. ¿Por qué? Porque son demasiado buenos. Porque tienen un grotesco margen bruto del 75%.",
-    ironicBody3: "Conclusión: Si disfrutas viendo a una empresa de $5 billones vender con éxito chips de $40.000, simplemente lee los informes trimestrales de NVIDIA.",
+    ironicBody2: "Slava Solodkiy — escribiendo desde Shoreditch — intenta decirte por qué NVIDIA está condenada. Porque son demasiado buenos. Porque tienen un grotesco margen bruto del 75%.",
+    ironicBody3: "Conclusión: Si disfrutas viendo a una empresa de $5 billones vender chips de $40.000, simplemente lee los informes trimestrales de NVIDIA.",
     ironicPullQuote: "\"El autor propone en serio que NVIDIA cree unidades autónomas para acaparar el mercado del alquiler de RTX 4090 ociosas de adolescentes.\"",
-    ...DISRUPTIONS_EN,
-    ...PILLARS_EN,
+    ...bookSection({
+      d1: "La Fuga CUDA", d2: "El Cambio de Carga de Trabajo", d3: "Defección de Hyperscalers", d4: "Mercados Cero-Millones", d5: "La Coda Biológica",
+      p1: "Redes DePIN", p2: "Energía Brownfield", p3: "IA Soberana", p4: "Identidad Digital", p5: "Capital Humano",
+      b1: "DESCENTRALIZADO", b2: "ARBITRAJE DE ENERGÍA", b3: "GEOPOLÍTICO", b4: "CAPA DE IDENTIDAD", b5: "FOSO DE TALENTO",
+    }),
   },
   dram: {
     tag: "// ENSAYO · ECONOMÍA DE MEMORIA", title: "DRAM ES\nEL NUEVO\nORO.", subtitle: "Por qué la DRAM se ha convertido en la restricción vinculante de la infraestructura IA.",
@@ -551,11 +589,14 @@ const ja: Translations = {
     overviewPullQuote: "NVIDIAはその卓越さにもかかわらず困難に陥っているのではなく、その卓越さのために困難に陥っている。",
     ironicSubtitle: "自己皮肉的な反概要",
     ironicBody1: "実際の成功を称えるビジネス書に疲れましたか？1日7億5000万ドルを稼ぐことが実は末期病だと心配して冷や汗をかいて目が覚めますか？",
-    ironicBody2: "ショーディッチから執筆しているスラバ・ソロドキーが、なぜNVIDIAが運命づけられているかを教えようとしています。なぜ？彼らが良すぎるからです。75%という醜い粗利率があるからです。",
-    ironicBody3: "結論：5兆ドルの企業が4万ドルのチップを正常に販売するのを見ることを楽しむなら、NVIDIAの四半期決算報告書を読むだけでいいです。",
+    ironicBody2: "ショーディッチから執筆しているスラバ・ソロドキーが、なぜNVIDIAが運命づけられているかを教えようとしています。彼らが良すぎるから。75%という醜い粗利率があるから。",
+    ironicBody3: "結論：5兆ドルの企業が4万ドルのチップを正常に販売するのを見ることを楽しむなら、NVIDIAの四半期決算報告書を読むだけでいい。",
     ironicPullQuote: "\"著者は、NVIDIAが十代の若者のアイドルRTX 4090のレンタル市場を独占するために自律ユニットを分社化すべきだと真剣に提案しています。\"",
-    ...DISRUPTIONS_EN,
-    ...PILLARS_EN,
+    ...bookSection({
+      d1: "CUDAの漏洩", d2: "ワークロードの移行", d3: "ハイパースケーラーの離反", d4: "ゼロ十億市場", d5: "生物学的コーダ",
+      p1: "DePINネットワーク", p2: "ブラウンフィールドエネルギー", p3: "ソブリンAI", p4: "デジタルアイデンティティ", p5: "人的資本",
+      b1: "分散型", b2: "エネルギーアービトラージ", b3: "地政学的", b4: "アイデンティティ層", b5: "タレントモート",
+    }),
   },
   dram: {
     tag: "// エッセイ · メモリ経済学", title: "DRAMは\n新しい\n金だ。", subtitle: "DRAMがAIインフラの決定的制約になった理由。",
@@ -613,11 +654,14 @@ const ko: Translations = {
     overviewPullQuote: "엔비디아는 탁월함에도 불구하고 어려움에 처한 것이 아니라 그 탁월함 때문에 어려움에 처해 있습니다.",
     ironicSubtitle: "자기 풍자적 반(反) 개요",
     ironicBody1: "실제 성공을 축하하는 비즈니스 책에 지쳤나요? 하루에 7억 5천만 달러를 버는 것이 사실은 불치병이라는 걱정으로 식은땀을 흘리며 깨어나나요?",
-    ironicBody2: "쇼어디치에서 글을 쓰는 슬라바 솔로드키가 엔비디아가 왜 운명에 처해 있는지 말하려 합니다. 왜? 그들이 너무 뛰어나기 때문입니다. 75%라는 기괴한 총이익률이 있기 때문입니다.",
+    ironicBody2: "쇼어디치에서 글을 쓰는 슬라바 솔로드키가 엔비디아가 왜 운명에 처해 있는지 말하려 합니다. 그들이 너무 뛰어나기 때문입니다. 75%라는 기괴한 총이익률이 있기 때문입니다.",
     ironicBody3: "결론: 5조 달러 기업이 4만 달러짜리 칩을 성공적으로 판매하는 것을 지켜보는 고통을 즐긴다면, 엔비디아의 분기 수익 보고서를 읽으면 됩니다.",
     ironicPullQuote: "\"저자는 엔비디아가 청소년들의 유휴 RTX 4090 임대 시장을 독점하기 위해 자율 부문을 분사해야 한다고 진지하게 제안합니다.\"",
-    ...DISRUPTIONS_EN,
-    ...PILLARS_EN,
+    ...bookSection({
+      d1: "CUDA 누출", d2: "워크로드 전환", d3: "하이퍼스케일러 이탈", d4: "제로 십억 시장", d5: "생물학적 코다",
+      p1: "DePIN 네트워크", p2: "브라운필드 에너지", p3: "주권 AI", p4: "디지털 아이덴티티", p5: "인적 자본",
+      b1: "탈중앙화", b2: "에너지 차익거래", b3: "지정학적", b4: "아이덴티티 레이어", b5: "인재 해자",
+    }),
   },
   dram: {
     tag: "// 에세이 · 메모리 경제학", title: "DRAM은\n새로운\n금이다。", subtitle: "DRAM이 AI 인프라의 결정적 제약이 된 이유.",
@@ -670,16 +714,19 @@ const ru: Translations = {
     disruptionLabel: "// ТРЕЩИНА", pillarLabel: "// СТОЛП",
     readMore: "ЧИТАТЬ ДАЛЕЕ", readLess: "СВЕРНУТЬ",
     overviewBody1: "Некоторые деловые катастрофы случаются только с по-настоящему превосходными компаниями. Прямо сейчас NVIDIA осуществляет самую блестящую катастрофу в истории вычислений.",
-    overviewBody2: "При оценке в $5 трлн и поразительной валовой марже в 75%, NVIDIA не просто продаёт чипы — она взимает неустанный налог с мировой экономики ИИ. Но то, что выглядит как непроницаемая технологическая империя, на самом деле является классической структурной ловушкой.",
+    overviewBody2: "При оценке в $5 трлн и поразительной валовой марже в 75%, NVIDIA не просто продаёт чипы — она взимает неустанный налог с мировой экономики ИИ. Но то, что выглядит как непроницаемая технологическая империя, на самом деле является структурной ловушкой.",
     overviewBody3: "Опираясь на легендарную концепцию Клейтона Кристенсена, эта книга раскрывает, почему именно те силы, которые создали монополию NVIDIA, являются тем, что её разрушит.",
     overviewPullQuote: "NVIDIA испытывает трудности не вопреки своему превосходству, а именно из-за него.",
     ironicSubtitle: "САМОИРОНИЧНЫЙ АНТИ-ОБЗОР",
-    ironicBody1: "Вы устали от деловых книг, которые прославляют реальный успех? Просыпаетесь ли вы в холодном поту, беспокоясь о том, что зарабатывать $750 млн в день — это на самом деле смертельная болезнь?",
-    ironicBody2: "Слава Солодкий — пишущий из Шордича — пытается объяснить вам, почему NVIDIA обречена. Почему? Потому что они слишком хороши. Потому что у них чудовищная валовая маржа в 75%.",
+    ironicBody1: "Вы устали от деловых книг, которые прославляют реальный успіх? Просыпаетесь ли вы в холодном поту, беспокоясь о том, что зарабатывать $750 млн в день — это на самом деле смертельная болезнь?",
+    ironicBody2: "Слава Солодкий — пишущий из Шордича — пытается объяснить вам, почему NVIDIA обречена. Потому что они слишком хороши. Потому что у них чудовищная валовая маржа в 75%.",
     ironicBody3: "Вывод: если вам нравится мучительно наблюдать за тем, как компания с оценкой $5 трлн успешно продаёт чипы за $40 000, просто читайте квартальные отчёты о прибылях NVIDIA.",
     ironicPullQuote: "\"Автор серьёзно предлагает, чтобы NVIDIA выделила автономные подразделения для захвата рынка аренды простаивающих RTX 4090 подростков.\"",
-    ...DISRUPTIONS_EN,
-    ...PILLARS_EN,
+    ...bookSection({
+      d1: "Утечка CUDA", d2: "Смещение рабочей нагрузки", d3: "Дезертирство гиперскейлеров", d4: "Нулевые рынки", d5: "Биологическая кода",
+      p1: "Сети DePIN", p2: "Буроземная энергия", p3: "Суверенный ИИ", p4: "Цифровая идентичность", p5: "Человеческий капитал",
+      b1: "ДЕЦЕНТРАЛИЗОВАННЫЙ", b2: "ЭНЕРГЕТИЧЕСКИЙ АРБИТРАЖ", b3: "ГЕОПОЛИТИЧЕСКИЙ", b4: "СЛОЙ ИДЕНТИЧНОСТИ", b5: "РОВ ТАЛАНТОВ",
+    }),
   },
   dram: {
     tag: "// ЭССЕ · ЭКОНОМИКА ПАМЯТИ", title: "DRAM —\nНОВОЕ\nЗОЛОТО.", subtitle: "Почему DRAM стала связующим ограничением инфраструктуры ИИ.",
@@ -732,16 +779,19 @@ const uk: Translations = {
     disruptionLabel: "// ТРІЩИНА", pillarLabel: "// СТОВП",
     readMore: "ЧИТАТИ ДАЛІ", readLess: "ЗГОРНУТИ",
     overviewBody1: "Деякі ділові катастрофи трапляються лише з по-справжньому видатними компаніями. Прямо зараз NVIDIA здійснює найблискучішу катастрофу в історії обчислень.",
-    overviewBody2: "При оцінці у $5 трлн і приголомшливій валовій маржі 75%, NVIDIA не просто продає чіпи — вона стягує невпинний податок зі світової економіки ШІ. Але те, що виглядає як непроникна технологічна імперія, насправді є класичною структурною пасткою.",
+    overviewBody2: "При оцінці у $5 трлн і приголомшливій валовій маржі 75%, NVIDIA не просто продає чіпи — вона стягує невпинний податок зі світової економіки ШІ. Але те, що виглядає як непроникна технологічна імперія, насправді є структурною пасткою.",
     overviewBody3: "Спираючись на легендарну концепцію Клейтона Крістенсена, ця книга розкриває, чому саме ті сили, що створили монополію NVIDIA, є тим, що її зруйнує.",
     overviewPullQuote: "NVIDIA зазнає труднощів не попри свою перевагу, а саме через неї.",
     ironicSubtitle: "САМОІРОНІЧНИЙ АНТИ-ОГЛЯД",
     ironicBody1: "Ви втомилися від ділових книг, які прославляють реальний успіх? Прокидаєтесь у холодному поті, турбуючись про те, що заробляти $750 млн на день — це насправді смертельна хвороба?",
-    ironicBody2: "Слава Солодкій — пишучи з Шордича — намагається пояснити вам, чому NVIDIA приречена. Чому? Тому що вони надто хороші. Тому що у них потворна валова маржа 75%.",
+    ironicBody2: "Слава Солодкій — пишучи з Шордича — намагається пояснити вам, чому NVIDIA приречена. Тому що вони надто хороші. Тому що у них потворна валова маржа 75%.",
     ironicBody3: "Висновок: якщо вам подобається мученицьки спостерігати за тим, як компанія з оцінкою $5 трлн успішно продає чіпи за $40 000, просто читайте квартальні звіти про прибутки NVIDIA.",
     ironicPullQuote: "\"Автор серйозно пропонує, щоб NVIDIA виділила автономні підрозділи для захоплення ринку оренди простоюючих RTX 4090 підлітків.\"",
-    ...DISRUPTIONS_EN,
-    ...PILLARS_EN,
+    ...bookSection({
+      d1: "Витік CUDA", d2: "Зміщення робочого навантаження", d3: "Дезертирство гіперскейлерів", d4: "Нульові ринки", d5: "Біологічна кода",
+      p1: "Мережі DePIN", p2: "Буроземна енергетика", p3: "Суверенний ШІ", p4: "Цифрова ідентичність", p5: "Людський капітал",
+      b1: "ДЕЦЕНТРАЛІЗОВАНИЙ", b2: "ЕНЕРГЕТИЧНИЙ АРБІТРАЖ", b3: "ГЕОПОЛІТИЧНИЙ", b4: "ШАР ІДЕНТИЧНОСТІ", b5: "РІВ ТАЛАНТІВ",
+    }),
   },
   dram: {
     tag: "// ЕСЕЙ · ЕКОНОМІКА ПАМ'ЯТІ", title: "DRAM —\nНОВЕ\nЗОЛОТО.", subtitle: "Чому DRAM стала зв'язуючим обмеженням інфраструктури ШІ.",

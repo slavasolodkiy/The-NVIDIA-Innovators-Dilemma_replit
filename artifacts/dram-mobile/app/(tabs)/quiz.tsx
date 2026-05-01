@@ -202,7 +202,7 @@ export default function QuizScreen() {
                   <Text style={[styles.leaderboardRank, { color: i === 0 ? colors.gold : colors.graphite }]}>#{i + 1}</Text>
                   <Text style={[styles.leaderboardScore, { color: colors.ink }]}>{entry.score}/{entry.total}</Text>
                   <View style={[styles.leaderboardBar, { backgroundColor: colors.muted }]}>
-                    <View style={[styles.leaderboardFill, { backgroundColor: entry.pct >= 0.85 ? colors.lime : entry.pct >= 0.6 ? colors.gold : colors.orange, width: `${entry.pct * 100}%` as any }]} />
+                    <View style={[styles.leaderboardFill, { backgroundColor: entry.pct >= 0.85 ? colors.lime : entry.pct >= 0.6 ? colors.gold : colors.orange, width: `${Math.round(entry.pct * 100)}%` as `${number}%` }]} />
                   </View>
                   <Text style={[styles.leaderboardDate, { color: colors.graphite }]}>{formatDate(entry.timestamp)}</Text>
                 </View>
@@ -240,7 +240,7 @@ export default function QuizScreen() {
                   <Text style={[styles.leaderboardRank, { color: i === 0 ? colors.gold : "#5a5a5a" }]}>#{i + 1}</Text>
                   <Text style={[styles.leaderboardScore, { color: colors.cream }]}>{entry.score}/{entry.total}</Text>
                   <View style={[styles.leaderboardBar, { backgroundColor: "#2a2a2a" }]}>
-                    <View style={[styles.leaderboardFill, { backgroundColor: entry.pct >= 0.85 ? colors.lime : entry.pct >= 0.6 ? colors.gold : colors.orange, width: `${entry.pct * 100}%` as any }]} />
+                    <View style={[styles.leaderboardFill, { backgroundColor: entry.pct >= 0.85 ? colors.lime : entry.pct >= 0.6 ? colors.gold : colors.orange, width: `${Math.round(entry.pct * 100)}%` as `${number}%` }]} />
                   </View>
                   <Text style={[styles.leaderboardDate, { color: "#5a5a5a" }]}>{formatDate(entry.timestamp)}</Text>
                 </View>

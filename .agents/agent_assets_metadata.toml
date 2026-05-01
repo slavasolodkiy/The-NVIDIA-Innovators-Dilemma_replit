@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "5V4n9AEnsTO6pvv2SfltI"
+uri = "file://artifacts/dram-mobile/assets/images/icon.png"
+type = "image"
+title = "dram gold app icon"

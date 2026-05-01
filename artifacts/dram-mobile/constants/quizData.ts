@@ -1,0 +1,171 @@
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export const quizQuestions: QuizQuestion[] = [
+  {
+    id: "q1",
+    question: "What is NVIDIA's approximate gross margin as of April 2026?",
+    options: ["35%", "55%", "75%", "90%"],
+    correctIndex: 2,
+    explanation: "NVIDIA's ~75% gross margin functions as a structural 'tax' on the global AI economy — their largest customers are paying a premium that incentivizes defection.",
+  },
+  {
+    id: "q2",
+    question: "What is NVIDIA's approximate market capitalization?",
+    options: ["$500 billion", "$2 trillion", "$5 trillion", "$10 trillion"],
+    correctIndex: 2,
+    explanation: "At a $5 trillion valuation, NVIDIA is executing what the book calls the most brilliant catastrophe in computing history.",
+  },
+  {
+    id: "q3",
+    question: "What does DePIN stand for?",
+    options: ["Decentralized Physical Infrastructure Networks", "Distributed Processing Integrated Nodes", "Digital Protocol Infrastructure Network", "Deep Processing Intelligence Node"],
+    correctIndex: 0,
+    explanation: "DePIN — 'Airbnb for AI' — aggregates underutilized consumer GPUs (RTX 4090s/5090s) into a compute network at 30-50% of cloud cost.",
+  },
+  {
+    id: "q4",
+    question: "Which framework does the book apply to analyze NVIDIA's position?",
+    options: ["Porter's Five Forces", "Clayton Christensen's Innovator's Dilemma", "Blue Ocean Strategy", "SWOT Analysis"],
+    correctIndex: 1,
+    explanation: "Clayton Christensen's Innovator's Dilemma framework reveals how NVIDIA's flawless execution of sustaining innovation creates the conditions for its own disruption.",
+  },
+  {
+    id: "q5",
+    question: "What is NVIDIA's primary software competitive moat?",
+    options: ["CUDA", "DirectX", "OpenCL", "Metal"],
+    correctIndex: 0,
+    explanation: "CUDA's ecosystem includes 6 million developers and 300+ acceleration libraries. However, Triton, vLLM, and MLIR are quietly routing around this moat.",
+  },
+  {
+    id: "q6",
+    question: "Approximately how many developers are in the CUDA ecosystem?",
+    options: ["600,000", "2 million", "6 million", "20 million"],
+    correctIndex: 2,
+    explanation: "CUDA's 6 million developers and 300+ acceleration libraries represent NVIDIA's deepest competitive moat — but it's being bypassed, not broken.",
+  },
+  {
+    id: "q7",
+    question: "What chip does Google use for AI training instead of NVIDIA GPUs?",
+    options: ["ASIC v4", "TPU (Tensor Processing Unit)", "XPU", "CoreML"],
+    correctIndex: 1,
+    explanation: "Google's TPU v7 (Ironwood) handles the majority of internal Gemini training, part of the hyperscaler defection from NVIDIA.",
+  },
+  {
+    id: "q8",
+    question: "What type of processor does Groq use instead of a traditional GPU?",
+    options: ["CPU", "FPGA", "LPU (Language Processing Unit)", "NPU"],
+    correctIndex: 2,
+    explanation: "Groq's LPU (Language Processing Unit) uses on-chip SRAM and a dataflow architecture, achieving 60% lower cost and predictable single-digit ms latency.",
+  },
+  {
+    id: "q9",
+    question: "What share of AI compute cycles is now used for inference rather than training?",
+    options: ["One-third", "Half", "Two-thirds", "Nine-tenths"],
+    correctIndex: 2,
+    explanation: "Two-thirds of AI compute cycles now focus on inference rather than frontier training — a 'job to be done' that NVIDIA's $40,000 GPUs are wildly over-engineered for.",
+  },
+  {
+    id: "q10",
+    question: "How many Etched 'Sohu' ASICs does it take to replace approximately 160 NVIDIA H100s?",
+    options: ["1", "10", "40", "80"],
+    correctIndex: 0,
+    explanation: "Etched's Sohu ASIC can replace approximately 160 H100s for specific transformer workloads — one chip doing the work of 160 $40,000 GPUs.",
+  },
+  {
+    id: "q11",
+    question: "What is 'brownfield energy' in the context of AI infrastructure?",
+    options: ["Green energy for data centers", "Repurposed industrial sites like coal plants", "Underwater cooling systems", "Portable solar power units"],
+    correctIndex: 1,
+    explanation: "Brownfield energy refers to repurposed coal plants and abandoned smelters that solve the desperate AI power bottleneck at far lower cost.",
+  },
+  {
+    id: "q12",
+    question: "Which open-source tool is routing around CUDA's software moat?",
+    options: ["PyTorch only", "TensorFlow only", "OpenAI Triton and vLLM", "JAX"],
+    correctIndex: 2,
+    explanation: "OpenAI's Triton lets developers write kernels for any hardware; vLLM treats all GPU vendors as first-class targets. The CUDA moat is being bypassed, not breached.",
+  },
+  {
+    id: "q13",
+    question: "Who is the author of The NVIDIA Innovator's Dilemma?",
+    options: ["Clayton Christensen", "Jensen Huang", "Slava Solodkiy", "Sam Altman"],
+    correctIndex: 2,
+    explanation: "Slava Solodkiy, writing from Shoreditch, describes himself as lacking the 'measured, generous voice of a Mormon professor' — this is a brutally analytical autopsy.",
+  },
+  {
+    id: "q14",
+    question: "What is the approximate retail price of an NVIDIA H100 GPU?",
+    options: ["$4,000", "$10,000", "$20,000", "$40,000"],
+    correctIndex: 3,
+    explanation: "The H100 costs approximately $40,000 and consumes 1,000 watts — wildly over-engineered for the inference workloads that now dominate AI compute.",
+  },
+  {
+    id: "q15",
+    question: "What percentage of NVIDIA's revenue came from just two customers in Q2 FY2026?",
+    options: ["10%", "24%", "39%", "51%"],
+    correctIndex: 2,
+    explanation: "Two customers accounted for 39% of NVIDIA's revenue — a concentration time bomb, since both have strong incentives to build internal silicon.",
+  },
+  {
+    id: "q16",
+    question: "What are 'metastates' in the book's Five Pillars framework?",
+    options: ["Data center server clusters", "Experimental chartered cities with sovereign AI rules", "State-owned quantum computers", "Cloud regions with custom regulations"],
+    correctIndex: 1,
+    explanation: "Metastates are experimental chartered cities that create hardware heterogeneity driven by geopolitics — new value networks NVIDIA can't serve from inside its 75% margin P&L.",
+  },
+  {
+    id: "q17",
+    question: "What does HBM stand for?",
+    options: ["High Bandwidth Memory", "Hyperscale Base Memory", "Hardware Buffer Module", "Hybrid Binary Matrix"],
+    correctIndex: 0,
+    explanation: "High Bandwidth Memory (HBM) is the stacked DRAM that wraps around NVIDIA's H100/H200 chips. Only Samsung, SK Hynix, and Micron produce it.",
+  },
+  {
+    id: "q18",
+    question: "What is the 'DRAM is the New Gold' essay primarily about?",
+    options: ["Bitcoin mining with DRAM", "Memory shortage as a binding constraint on AI infrastructure", "NVIDIA's memory chip division", "How to invest in semiconductor ETFs"],
+    correctIndex: 1,
+    explanation: "The essay argues that DRAM has become the binding constraint on AI infrastructure — every AI inference is fundamentally a memory transaction.",
+  },
+  {
+    id: "q19",
+    question: "What is the 'DeepSeek moment' referenced in the book?",
+    options: ["NVIDIA launching a new chip", "Achieving AI capability without expensive NVIDIA chips", "Google acquiring DeepMind", "A major AI jailbreak"],
+    correctIndex: 1,
+    explanation: "The DeepSeek moment (April 2026) demonstrated that frontier AI capability could be achieved without NVIDIA's premium stack — validating the CUDA bypass thesis.",
+  },
+  {
+    id: "q20",
+    question: "What does the book suggest will eventually replace silicon computing?",
+    options: ["Quantum computing", "Optical computing", "DNA/biological computing", "Graphene processors"],
+    correctIndex: 2,
+    explanation: "The book's Coda argues that in 20-30 years, silicon will be obsolete, replaced by DNA computing brewed in vats by robot scientists — 9 orders of magnitude denser than silicon.",
+  },
+  {
+    id: "q21",
+    question: "What is MLIR described as in the context of AI chip abstraction?",
+    options: ["A new NVIDIA chip architecture", "'LLVM for AI' — a shared compiler ecosystem", "Amazon's internal training chip", "A memory interface standard"],
+    correctIndex: 1,
+    explanation: "MLIR — 'LLVM for AI' — enables any chip vendor to plug into a shared compiler ecosystem, dramatically weakening CUDA's software lock-in.",
+  },
+  {
+    id: "q22",
+    question: "What does the book prescribe for NVIDIA to survive disruption?",
+    options: ["Acquire AMD and Intel", "Lower GPU prices to compete with ASICs", "Spin out autonomous units with separate P&Ls to chase low-margin markets", "Partner with OpenAI exclusively"],
+    correctIndex: 2,
+    explanation: "Christensen's prescription: spin out autonomous units with separate P&Ls, separate metrics, and separate physical locations — with explicit permission to cannibalize 75% margins.",
+  },
+  {
+    id: "q23",
+    question: "What historical company is NVIDIA compared to as a cautionary tale?",
+    options: ["Nokia", "Kodak", "Bethlehem Steel", "Blockbuster"],
+    correctIndex: 2,
+    explanation: "The book asks: will NVIDIA become the 'Bethlehem Steel of AI' — a highly profitable, beautifully managed relic, overtaken by a modular transition?",
+  },
+];

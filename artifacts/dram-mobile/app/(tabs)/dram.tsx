@@ -14,6 +14,7 @@ import { GlitchText, GlitchLoop } from "@/components/GlitchText";
 import { ScanlineOverlay } from "@/components/ScanlineOverlay";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { useLang } from "@/context/LanguageContext";
+import { languageOptions } from "@/constants/translations";
 import { useColors } from "@/hooks/useColors";
 
 function ResourceCard({ tag, title, desc, url, delay }: { tag: string; title: string; desc: string; url: string; delay: number }) {
@@ -127,6 +128,19 @@ export default function DramScreen() {
           </View>
         </View>
 
+        <View style={[styles.availabilitySection, { borderTopColor: colors.border }]}>
+          <Text style={[styles.availabilityTitle, { color: colors.graphite }]}>{t.dram.availabilityTitle}</Text>
+          <View style={styles.availabilityGrid}>
+            {languageOptions.map((opt) => (
+              <View key={opt.code} style={[styles.availabilityCell, { borderColor: colors.border }]}>
+                <Text style={styles.availabilityFlag}>{opt.flag}</Text>
+                <Text style={[styles.availabilityName, { color: colors.ink }]}>{opt.nativeName}</Text>
+                <View style={[styles.availabilityDot, { backgroundColor: colors.lime }]} />
+              </View>
+            ))}
+          </View>
+        </View>
+
         <View style={[styles.resourcesSection, { borderTopColor: colors.border }]}>
           <Text style={[styles.resourcesTitle, { color: colors.graphite }]}>{t.dram.resourcesTitle}</Text>
           {resources.map((r, i) => (
@@ -162,6 +176,13 @@ const styles = StyleSheet.create({
   statBlockYear: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 6 },
   statBlockValue: { fontFamily: "Inter_700Bold", fontSize: 22, letterSpacing: -0.5, marginBottom: 4 },
   statBlockCtx: { fontFamily: "Inter_400Regular", fontSize: 9, letterSpacing: 0.8, textTransform: "uppercase", lineHeight: 14 },
+  availabilitySection: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 20, borderTopWidth: 1 },
+  availabilityTitle: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 2, textTransform: "uppercase", marginBottom: 14 },
+  availabilityGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  availabilityCell: { borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, alignItems: "center", width: "30%", gap: 4 },
+  availabilityFlag: { fontSize: 22 },
+  availabilityName: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 0.5, textAlign: "center" },
+  availabilityDot: { width: 6, height: 6 },
   resourcesSection: { paddingHorizontal: 16, paddingTop: 20, borderTopWidth: 1 },
   resourcesTitle: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 2, textTransform: "uppercase", marginBottom: 14 },
   resourceCard: { borderWidth: 2, padding: 18, marginBottom: 8 },

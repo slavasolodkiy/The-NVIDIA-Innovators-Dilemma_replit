@@ -90,11 +90,11 @@ export default function BookScreen() {
 
   function handleHighlight(section: string, tag: string) {
     if (isHighlighted(section)) {
-      Alert.alert("★ ALREADY SAVED", "This section is already in your notes.");
+      Alert.alert(t.book.alreadySaved, t.book.alreadySavedMsg);
       return;
     }
     addHighlight(section, tag);
-    Alert.alert("★ SAVED", "Section added to My Notes.");
+    Alert.alert(t.book.saved, t.book.savedMsg);
   }
 
   const disruptions = [
@@ -149,7 +149,7 @@ export default function BookScreen() {
           <GlitchText text={t.book.title} style={[styles.heroTitle, { color: colors.ink }]} speed={25} />
           <Text style={[styles.heroSubtitle, { color: colors.graphite }]}>{t.book.subtitle}</Text>
           <View style={[styles.appendixNote, { borderColor: colors.border }]}>
-            <Text style={[styles.appendixLabel, { color: colors.lime }]}>◆ 1 BOOK · 2 APPENDIXES (ESSAY + ANALYSIS)</Text>
+            <Text style={[styles.appendixLabel, { color: colors.lime }]}>{t.book.appendixBadge}</Text>
           </View>
           <View style={[styles.metaRow, { borderTopColor: colors.border }]}>
             <Text style={[styles.metaItem, { color: colors.graphite }]}>{t.book.metaBy} <Text style={{ color: colors.ink }}>{t.book.author}</Text></Text>
@@ -165,7 +165,7 @@ export default function BookScreen() {
             style={[styles.tabBtn, activeTab === "content" && { backgroundColor: colors.ink }]}
           >
             <Text style={[styles.tabBtnText, { color: activeTab === "content" ? colors.lime : colors.graphite }]}>
-              ◆ INTEL
+              ◆ {t.book.tabIntel}
             </Text>
           </Pressable>
           <View style={[styles.tabDivider, { backgroundColor: colors.border }]} />
@@ -174,7 +174,7 @@ export default function BookScreen() {
             style={[styles.tabBtn, activeTab === "notes" && { backgroundColor: colors.ink }]}
           >
             <Text style={[styles.tabBtnText, { color: activeTab === "notes" ? colors.gold : colors.graphite }]}>
-              ★ NOTES{highlights.length > 0 ? ` (${highlights.length})` : ""}
+              ★ {t.book.tabNotes}{highlights.length > 0 ? ` (${highlights.length})` : ""}
             </Text>
           </Pressable>
         </View>
@@ -187,7 +187,7 @@ export default function BookScreen() {
               <TextInput
                 value={search}
                 onChangeText={setSearch}
-                placeholder="SEARCH CHAPTERS..."
+                placeholder={t.book.searchPlaceholder}
                 placeholderTextColor={colors.graphite}
                 style={[styles.searchInput, { color: colors.ink }]}
                 autoCapitalize="characters"
@@ -202,7 +202,7 @@ export default function BookScreen() {
 
             {allHidden && (
               <View style={[styles.noResults, { borderColor: colors.border }]}>
-                <Text style={[styles.noResultsText, { color: colors.graphite }]}>// NO MATCHING SECTIONS</Text>
+                <Text style={[styles.noResultsText, { color: colors.graphite }]}>{t.book.noResults}</Text>
               </View>
             )}
 
@@ -347,7 +347,7 @@ export default function BookScreen() {
 
             <View style={[styles.holdHint, { borderColor: colors.border }]}>
               <Feather name="bookmark" size={11} color={colors.graphite} />
-              <Text style={[styles.holdHintText, { color: colors.graphite }]}>  HOLD SECTION HEADER TO SAVE TO NOTES</Text>
+              <Text style={[styles.holdHintText, { color: colors.graphite }]}>  {t.book.holdHint}</Text>
             </View>
           </View>
         )}
@@ -358,15 +358,15 @@ export default function BookScreen() {
             {highlights.length === 0 ? (
               <View style={[styles.emptyNotes, { borderColor: colors.border }]}>
                 <Feather name="bookmark" size={32} color={colors.graphite} style={{ marginBottom: 16 }} />
-                <Text style={[styles.emptyNotesTitle, { color: colors.ink }]}>NO HIGHLIGHTS YET</Text>
+                <Text style={[styles.emptyNotesTitle, { color: colors.ink }]}>{t.book.emptyNotesTitle}</Text>
                 <Text style={[styles.emptyNotesBody, { color: colors.graphite }]}>
-                  Switch to INTEL tab and hold any section header for 0.6s to save it here.
+                  {t.book.emptyNotesBody}
                 </Text>
               </View>
             ) : (
               <>
                 <Text style={[styles.notesCount, { color: colors.graphite }]}>
-                  {highlights.length} SAVED SECTION{highlights.length !== 1 ? "S" : ""}
+                  {highlights.length} {highlights.length !== 1 ? t.book.savedSections : t.book.savedSection}
                 </Text>
                 {highlights.map((h) => (
                   <View key={h.id} style={[styles.noteCard, { borderColor: colors.gold }]}>

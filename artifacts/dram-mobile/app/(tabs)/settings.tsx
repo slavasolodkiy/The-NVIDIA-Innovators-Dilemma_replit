@@ -61,12 +61,12 @@ export default function SettingsScreen() {
 
   const clearHighlights = () => {
     Alert.alert(
-      "CLEAR NOTES",
-      "Delete all saved highlights?",
+      t.settings.clearNotesAlert,
+      t.settings.clearNotesDesc,
       [
         { text: t.common.back, style: "cancel" },
         {
-          text: "CLEAR",
+          text: t.settings.clearNotesCta,
           style: "destructive",
           onPress: () => AsyncStorage.removeItem(HIGHLIGHTS_KEY),
         },
@@ -122,7 +122,7 @@ export default function SettingsScreen() {
 
         {/* ── ACCESSIBILITY ── */}
         <View style={[styles.section, { borderTopColor: colors.border }]}>
-          <Text style={[styles.sectionLabel, { color: colors.graphite }]}>// ACCESSIBILITY</Text>
+          <Text style={[styles.sectionLabel, { color: colors.graphite }]}>{t.settings.accessibilitySection}</Text>
 
           <Pressable
             onPress={() => setReducedGlitch(!reducedGlitch)}
@@ -133,15 +133,15 @@ export default function SettingsScreen() {
           >
             <Feather name="eye" size={18} color={colors.graphite} />
             <View style={{ flex: 1, paddingLeft: 12 }}>
-              <Text style={[styles.settingRowTitle, { color: colors.ink }]}>REDUCED GLITCH MODE</Text>
-              <Text style={[styles.settingRowSub, { color: colors.graphite }]}>Fewer scanlines · No RGB effects</Text>
+              <Text style={[styles.settingRowTitle, { color: colors.ink }]}>{t.settings.reducedGlitch}</Text>
+              <Text style={[styles.settingRowSub, { color: colors.graphite }]}>{t.settings.reducedGlitchDesc}</Text>
             </View>
             <View style={[
               styles.togglePill,
               { backgroundColor: reducedGlitch ? colors.lime : colors.border },
             ]}>
               <Text style={[styles.toggleLabel, { color: reducedGlitch ? colors.ink : colors.graphite }]}>
-                {reducedGlitch ? "ON" : "OFF"}
+                {reducedGlitch ? t.settings.toggleOn : t.settings.toggleOff}
               </Text>
             </View>
           </Pressable>
@@ -149,8 +149,8 @@ export default function SettingsScreen() {
           <View style={[styles.settingRow, { borderColor: colors.border, backgroundColor: colors.cream }]}>
             <Feather name="wifi-off" size={18} color={colors.lime} />
             <View style={{ flex: 1, paddingLeft: 12 }}>
-              <Text style={[styles.settingRowTitle, { color: colors.ink }]}>OFFLINE READY</Text>
-              <Text style={[styles.settingRowSub, { color: colors.graphite }]}>All content cached on device · No internet required</Text>
+              <Text style={[styles.settingRowTitle, { color: colors.ink }]}>{t.settings.offlineReady}</Text>
+              <Text style={[styles.settingRowSub, { color: colors.graphite }]}>{t.settings.offlineReadyDesc}</Text>
             </View>
             <View style={[styles.badge, { backgroundColor: colors.lime }]}>
               <Text style={[styles.badgeText, { color: colors.ink }]}>✓</Text>
@@ -160,7 +160,7 @@ export default function SettingsScreen() {
           <View style={[styles.settingRow, { borderColor: colors.border, backgroundColor: colors.cream }]}>
             <Feather name="link" size={18} color={colors.graphite} />
             <View style={{ flex: 1, paddingLeft: 12 }}>
-              <Text style={[styles.settingRowTitle, { color: colors.ink }]}>DEEP LINKS</Text>
+              <Text style={[styles.settingRowTitle, { color: colors.ink }]}>{t.settings.deepLinks}</Text>
               <Text style={[styles.settingRowSub, { color: colors.graphite }]}>dramgold://book · dramgold://quiz · dramgold://flashcards</Text>
             </View>
           </View>
@@ -238,8 +238,8 @@ export default function SettingsScreen() {
               <>
                 <Feather name="x-circle" size={18} color={pressed ? colors.cream : "#ef4444"} />
                 <View style={{ flex: 1, paddingLeft: 12 }}>
-                  <Text style={[styles.settingRowTitle, { color: pressed ? colors.cream : "#ef4444" }]}>CLEAR MY NOTES</Text>
-                  <Text style={[styles.settingRowSub, { color: pressed ? "#ffaaaa" : colors.graphite }]}>Delete all saved highlights?</Text>
+                  <Text style={[styles.settingRowTitle, { color: pressed ? colors.cream : "#ef4444" }]}>{t.settings.clearNotes}</Text>
+                  <Text style={[styles.settingRowSub, { color: pressed ? "#ffaaaa" : colors.graphite }]}>{t.settings.clearNotesDesc}</Text>
                 </View>
               </>
             )}

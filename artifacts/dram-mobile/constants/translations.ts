@@ -41,6 +41,12 @@ export interface Translations {
     sgQ3: string; sgA3: string;
     sgQ4: string; sgA4: string;
     sgQ5: string; sgA5: string;
+    tabIntel: string; tabNotes: string;
+    searchPlaceholder: string; noResults: string; holdHint: string;
+    emptyNotesTitle: string; emptyNotesBody: string;
+    savedSections: string; savedSection: string;
+    alreadySaved: string; alreadySavedMsg: string;
+    saved: string; savedMsg: string; appendixBadge: string;
   };
   dram: {
     tag: string; title: string; subtitle: string;
@@ -60,6 +66,7 @@ export interface Translations {
     res4Tag: string; res4Title: string; res4Desc: string;
     res5Tag: string; res5Title: string; res5Desc: string;
     res6Tag: string; res6Title: string; res6Desc: string;
+    availabilityTitle: string;
   };
   quiz: {
     tag: string; title: string; subtitle: string;
@@ -68,6 +75,7 @@ export interface Translations {
     flashcards: string; viewFlashcards: string;
     streak: string; finalScore: string; excellent: string; good: string; keepPracticing: string;
     leaderboard: string; clearScores: string; clearScoresConfirm: string;
+    questions: string; newHighScore: string;
   };
   flashcards: {
     tag: string; title: string; tapToFlip: string; swipeNext: string; cardOf: string; done: string; restart: string;
@@ -77,6 +85,10 @@ export interface Translations {
     about: string; version: string; website: string; author: string; authorVal: string;
     bookLinks: string; amazon: string; openWeb: string;
     dataSection: string; changeLanguage: string;
+    accessibilitySection: string; reducedGlitch: string; reducedGlitchDesc: string;
+    toggleOn: string; toggleOff: string;
+    offlineReady: string; offlineReadyDesc: string; deepLinks: string;
+    clearNotes: string; clearNotesDesc: string; clearNotesAlert: string; clearNotesCta: string;
   };
   common: { next: string; back: string; flip: string; close: string };
 }
@@ -193,6 +205,13 @@ const en: Translations = {
       p1: "DePIN Networks", p2: "Brownfield Energy", p3: "Sovereign AI", p4: "Digital Identity", p5: "Human Capital",
       b1: "DECENTRALIZED", b2: "ENERGY ARBITRAGE", b3: "GEOPOLITICAL", b4: "IDENTITY LAYER", b5: "TALENT MOAT",
     }),
+    tabIntel: "INTEL", tabNotes: "NOTES",
+    searchPlaceholder: "SEARCH CHAPTERS...", noResults: "// NO MATCHING SECTIONS", holdHint: "HOLD SECTION HEADER TO SAVE TO NOTES",
+    emptyNotesTitle: "NO HIGHLIGHTS YET", emptyNotesBody: "Switch to INTEL tab and hold any section header for 0.6s to save it here.",
+    savedSections: "SAVED SECTIONS", savedSection: "SAVED SECTION",
+    alreadySaved: "★ ALREADY SAVED", alreadySavedMsg: "This section is already in your notes.",
+    saved: "★ SAVED", savedMsg: "Section added to My Notes.",
+    appendixBadge: "◆ 1 BOOK · 2 APPENDIXES (ESSAY + ANALYSIS)",
   },
   dram: {
     tag: "// ESSAY · MEMORY ECONOMICS", title: "DRAM IS\nTHE NEW\nGOLD.", subtitle: "Why DRAM has become the binding constraint on AI infrastructure.",
@@ -216,6 +235,7 @@ const en: Translations = {
     res4Tag: "ESSAY", res4Title: "The Token Standard", res4Desc: "What comes after NVIDIA — the AI token as the next reserve currency.",
     res5Tag: "X / TWITTER", res5Title: "@solodkiy_slava", res5Desc: "Real-time analysis and updates on AI infrastructure.",
     res6Tag: "LINKEDIN", res6Title: "Slava Solodkiy", res6Desc: "Professional network and long-form posts.",
+    availabilityTitle: "// AVAILABLE IN 11 LANGUAGES",
   },
   quiz: {
     tag: "// INTELLIGENCE TEST", title: "TEST YOUR\nKNOWLEDGE.", subtitle: "How well do you understand the AI compute empire?",
@@ -225,6 +245,7 @@ const en: Translations = {
     streak: "STREAK", finalScore: "FINAL SCORE",
     excellent: "OUTSTANDING ANALYST", good: "SOLID UNDERSTANDING", keepPracticing: "KEEP STUDYING",
     leaderboard: "LEADERBOARD", clearScores: "CLEAR SCORES", clearScoresConfirm: "Delete all quiz history?",
+    questions: "QUESTIONS", newHighScore: "NEW HIGH SCORE",
   },
   flashcards: {
     tag: "// STUDY MODE", title: "FLASHCARDS.", tapToFlip: "TAP TO FLIP", swipeNext: "SWIPE FOR NEXT", cardOf: "OF", done: "COMPLETE", restart: "RESTART",
@@ -234,6 +255,10 @@ const en: Translations = {
     about: "ABOUT", version: "VERSION", website: "WEBSITE", author: "AUTHOR", authorVal: "SLAVA SOLODKIY",
     bookLinks: "GET THE BOOK", amazon: "AMAZON", openWeb: "OPEN WEBSITE",
     dataSection: "// DATA", changeLanguage: "CHANGE LANGUAGE",
+    accessibilitySection: "// ACCESSIBILITY", reducedGlitch: "REDUCED GLITCH MODE", reducedGlitchDesc: "Fewer scanlines · No RGB effects",
+    toggleOn: "ON", toggleOff: "OFF",
+    offlineReady: "OFFLINE READY", offlineReadyDesc: "All content cached on device · No internet required", deepLinks: "DEEP LINKS",
+    clearNotes: "CLEAR MY NOTES", clearNotesDesc: "Delete all saved highlights?", clearNotesAlert: "CLEAR NOTES", clearNotesCta: "CLEAR",
   },
   common: { next: "NEXT", back: "BACK", flip: "FLIP", close: "CLOSE" },
 };
@@ -281,6 +306,13 @@ const de: Translations = {
       p1: "DePIN-Netzwerke", p2: "Brownfield-Energie", p3: "Souveräne KI", p4: "Digitale Identität", p5: "Humankapital",
       b1: "DEZENTRAL", b2: "ENERGIEARBITRAGE", b3: "GEOPOLITISCH", b4: "IDENTITÄTSSCHICHT", b5: "TALENTMOAT",
     }),
+    tabIntel: "INTEL", tabNotes: "NOTIZEN",
+    searchPlaceholder: "KAPITEL SUCHEN...", noResults: "// KEINE TREFFER", holdHint: "ABSCHNITTSTITEL GEDRÜCKT HALTEN",
+    emptyNotesTitle: "NOCH KEINE MARKIERUNGEN", emptyNotesBody: "Zum INTEL-Tab wechseln und Abschnittstitel 0.6s gedrückt halten.",
+    savedSections: "GESPEICHERTE ABSCHNITTE", savedSection: "GESPEICHERTER ABSCHNITT",
+    alreadySaved: "★ BEREITS GESPEICHERT", alreadySavedMsg: "Dieser Abschnitt ist bereits in Ihren Notizen.",
+    saved: "★ GESPEICHERT", savedMsg: "Abschnitt zu Meine Notizen hinzugefügt.",
+    appendixBadge: "◆ 1 BUCH · 2 ANHÄNGE (ESSAY + ANALYSE)",
   },
   dram: {
     tag: "// ESSAY · SPEICHERÖKONOMIE", title: "DRAM IST\nDAS NEUE\nGOLD.", subtitle: "Warum DRAM zur bindenden Einschränkung der KI-Infrastruktur wurde.",
@@ -304,6 +336,7 @@ const de: Translations = {
     res4Tag: "ESSAY", res4Title: "Der Token-Standard", res4Desc: "Was nach NVIDIA kommt — der KI-Token als nächste Reservewährung.",
     res5Tag: "X / TWITTER", res5Title: "@solodkiy_slava", res5Desc: "Echtzeit-Analysen und Updates zur KI-Infrastruktur.",
     res6Tag: "LINKEDIN", res6Title: "Slava Solodkiy", res6Desc: "Professionelles Netzwerk und ausführliche Beiträge.",
+    availabilityTitle: "// IN 11 SPRACHEN ERHÄLTLICH",
   },
   quiz: {
     tag: "// INTELLIGENZTEST", title: "WISSEN\nTESTEN.", subtitle: "Wie gut verstehen Sie das KI-Rechenimperium?",
@@ -313,6 +346,7 @@ const de: Translations = {
     streak: "SERIE", finalScore: "ENDPUNKTZAHL",
     excellent: "HERVORRAGENDER ANALYST", good: "SOLIDES VERSTÄNDNIS", keepPracticing: "WEITER ÜBEN",
     leaderboard: "BESTENLISTE", clearScores: "PUNKTE LÖSCHEN", clearScoresConfirm: "Alle Quiz-Verläufe löschen?",
+    questions: "FRAGEN", newHighScore: "NEUER HÖCHSTSTAND",
   },
   flashcards: {
     tag: "// LERNMODUS", title: "LERNKARTEN.", tapToFlip: "TIPPEN ZUM UMDREHEN", swipeNext: "WISCHEN FÜR NÄCHSTE", cardOf: "VON", done: "ABGESCHLOSSEN", restart: "NEU STARTEN",
@@ -322,6 +356,10 @@ const de: Translations = {
     about: "ÜBER", version: "VERSION", website: "WEBSEITE", author: "AUTOR", authorVal: "SLAVA SOLODKIY",
     bookLinks: "BUCH KAUFEN", amazon: "AMAZON", openWeb: "WEBSEITE ÖFFNEN",
     dataSection: "// DATEN", changeLanguage: "SPRACHE ÄNDERN",
+    accessibilitySection: "// ZUGÄNGLICHKEIT", reducedGlitch: "REDUZIERTER GLITCH-MODUS", reducedGlitchDesc: "Weniger Scanlines · Keine RGB-Effekte",
+    toggleOn: "AN", toggleOff: "AUS",
+    offlineReady: "OFFLINE BEREIT", offlineReadyDesc: "Alle Inhalte gespeichert · Kein Internet erforderlich", deepLinks: "DEEP LINKS",
+    clearNotes: "NOTIZEN LÖSCHEN", clearNotesDesc: "Alle Markierungen löschen?", clearNotesAlert: "NOTIZEN LÖSCHEN", clearNotesCta: "LÖSCHEN",
   },
   common: { next: "WEITER", back: "ZURÜCK", flip: "UMDREHEN", close: "SCHLIESSEN" },
 };
@@ -369,6 +407,13 @@ const fr: Translations = {
       p1: "Réseaux DePIN", p2: "Énergie Brownfield", p3: "IA Souveraine", p4: "Identité Numérique", p5: "Capital Humain",
       b1: "DÉCENTRALISÉ", b2: "ARBITRAGE ÉNERGIE", b3: "GÉOPOLITIQUE", b4: "COUCHE IDENTITÉ", b5: "FOSSÉ DES TALENTS",
     }),
+    tabIntel: "INTEL", tabNotes: "NOTES",
+    searchPlaceholder: "RECHERCHER DES CHAPITRES...", noResults: "// AUCUNE SECTION", holdHint: "MAINTENIR L'EN-TÊTE POUR SAUVEGARDER",
+    emptyNotesTitle: "AUCUNE ANNOTATION", emptyNotesBody: "Allez à l'onglet INTEL et maintenez un en-tête 0.6s pour le sauvegarder.",
+    savedSections: "SECTIONS SAUVEGARDÉES", savedSection: "SECTION SAUVEGARDÉE",
+    alreadySaved: "★ DÉJÀ SAUVEGARDÉ", alreadySavedMsg: "Cette section est déjà dans vos notes.",
+    saved: "★ SAUVEGARDÉ", savedMsg: "Section ajoutée à Mes Notes.",
+    appendixBadge: "◆ 1 LIVRE · 2 ANNEXES (ESSAI + ANALYSE)",
   },
   dram: {
     tag: "// ESSAI · ÉCONOMIE DE LA MÉMOIRE", title: "LA DRAM EST\nLE NOUVEAU\nOR.", subtitle: "Pourquoi la DRAM est devenue la contrainte liante de l'infrastructure IA.",
@@ -392,6 +437,7 @@ const fr: Translations = {
     res4Tag: "ESSAI", res4Title: "Le Standard Token", res4Desc: "Ce qui vient après NVIDIA — le token IA comme prochaine monnaie de réserve.",
     res5Tag: "X / TWITTER", res5Title: "@solodkiy_slava", res5Desc: "Analyses en temps réel et mises à jour sur l'infrastructure IA.",
     res6Tag: "LINKEDIN", res6Title: "Slava Solodkiy", res6Desc: "Réseau professionnel et publications longues.",
+    availabilityTitle: "// DISPONIBLE EN 11 LANGUES",
   },
   quiz: {
     tag: "// TEST D'INTELLIGENCE", title: "TESTEZ VOS\nCONNAISSANCES.", subtitle: "Comprenez-vous bien l'empire du calcul IA ?",
@@ -401,6 +447,7 @@ const fr: Translations = {
     streak: "SÉRIE", finalScore: "SCORE FINAL",
     excellent: "ANALYSTE REMARQUABLE", good: "BONNE COMPRÉHENSION", keepPracticing: "CONTINUEZ À PRATIQUER",
     leaderboard: "CLASSEMENT", clearScores: "EFFACER LES SCORES", clearScoresConfirm: "Supprimer tout l'historique du quiz ?",
+    questions: "QUESTIONS", newHighScore: "NOUVEAU RECORD",
   },
   flashcards: {
     tag: "// MODE ÉTUDE", title: "FLASHCARDS.", tapToFlip: "APPUYER POUR RETOURNER", swipeNext: "GLISSER POUR SUIVANT", cardOf: "SUR", done: "TERMINÉ", restart: "RECOMMENCER",
@@ -410,6 +457,10 @@ const fr: Translations = {
     about: "À PROPOS", version: "VERSION", website: "SITE WEB", author: "AUTEUR", authorVal: "SLAVA SOLODKIY",
     bookLinks: "OBTENIR LE LIVRE", amazon: "AMAZON", openWeb: "OUVRIR LE SITE",
     dataSection: "// DONNÉES", changeLanguage: "CHANGER DE LANGUE",
+    accessibilitySection: "// ACCESSIBILITÉ", reducedGlitch: "MODE GLITCH RÉDUIT", reducedGlitchDesc: "Moins de scanlines · Pas d'effets RGB",
+    toggleOn: "OUI", toggleOff: "NON",
+    offlineReady: "PRÊT HORS LIGNE", offlineReadyDesc: "Contenu en cache · Pas d'internet requis", deepLinks: "LIENS PROFONDS",
+    clearNotes: "EFFACER MES NOTES", clearNotesDesc: "Supprimer toutes les annotations?", clearNotesAlert: "EFFACER LES NOTES", clearNotesCta: "EFFACER",
   },
   common: { next: "SUIVANT", back: "RETOUR", flip: "RETOURNER", close: "FERMER" },
 };
@@ -457,6 +508,13 @@ const it: Translations = {
       p1: "Reti DePIN", p2: "Energia Brownfield", p3: "IA Sovrana", p4: "Identità Digitale", p5: "Capitale Umano",
       b1: "DECENTRALIZZATO", b2: "ARBITRAGGIO ENERGETICO", b3: "GEOPOLITICO", b4: "LIVELLO IDENTITÀ", b5: "BARRIERA TALENTI",
     }),
+    tabIntel: "INTEL", tabNotes: "NOTE",
+    searchPlaceholder: "CERCA CAPITOLI...", noResults: "// NESSUNA SEZIONE", holdHint: "TIENI PREMUTO L'INTESTAZIONE PER SALVARE",
+    emptyNotesTitle: "NESSUNA ANNOTAZIONE", emptyNotesBody: "Vai alla scheda INTEL e tieni premuta un'intestazione 0.6s per salvarla.",
+    savedSections: "SEZIONI SALVATE", savedSection: "SEZIONE SALVATA",
+    alreadySaved: "★ GIÀ SALVATO", alreadySavedMsg: "Questa sezione è già nelle tue note.",
+    saved: "★ SALVATO", savedMsg: "Sezione aggiunta alle Mie Note.",
+    appendixBadge: "◆ 1 LIBRO · 2 APPENDICI (SAGGIO + ANALISI)",
   },
   dram: {
     tag: "// SAGGIO · ECONOMIA DELLA MEMORIA", title: "LA DRAM È\nIL NUOVO\nORO.", subtitle: "Perché la DRAM è diventata il vincolo vincolante dell'infrastruttura IA.",
@@ -480,6 +538,7 @@ const it: Translations = {
     res4Tag: "SAGGIO", res4Title: "Lo Standard Token", res4Desc: "Cosa viene dopo NVIDIA — il token IA come prossima valuta di riserva.",
     res5Tag: "X / TWITTER", res5Title: "@solodkiy_slava", res5Desc: "Analisi in tempo reale e aggiornamenti sull'infrastruttura IA.",
     res6Tag: "LINKEDIN", res6Title: "Slava Solodkiy", res6Desc: "Rete professionale e post di approfondimento.",
+    availabilityTitle: "// DISPONIBILE IN 11 LINGUE",
   },
   quiz: {
     tag: "// TEST DI INTELLIGENZA", title: "METTI ALLA\nPROVA LE TUE\nCONOSCENZE.", subtitle: "Quanto conosci l'impero del calcolo IA?",
@@ -489,6 +548,7 @@ const it: Translations = {
     streak: "SERIE", finalScore: "PUNTEGGIO FINALE",
     excellent: "ANALISTA ECCEZIONALE", good: "BUONA COMPRENSIONE", keepPracticing: "CONTINUA A STUDIARE",
     leaderboard: "CLASSIFICA", clearScores: "CANCELLA PUNTEGGI", clearScoresConfirm: "Eliminare tutta la cronologia del quiz?",
+    questions: "DOMANDE", newHighScore: "NUOVO RECORD",
   },
   flashcards: {
     tag: "// MODALITÀ STUDIO", title: "FLASHCARD.", tapToFlip: "TOCCA PER GIRARE", swipeNext: "SCORRI PER AVANZARE", cardOf: "DI", done: "COMPLETATO", restart: "RICOMINCIA",
@@ -498,6 +558,10 @@ const it: Translations = {
     about: "INFORMAZIONI", version: "VERSIONE", website: "SITO WEB", author: "AUTORE", authorVal: "SLAVA SOLODKIY",
     bookLinks: "OTTIENI IL LIBRO", amazon: "AMAZON", openWeb: "APRI SITO WEB",
     dataSection: "// DATI", changeLanguage: "CAMBIA LINGUA",
+    accessibilitySection: "// ACCESSIBILITÀ", reducedGlitch: "MODALITÀ GLITCH RIDOTTA", reducedGlitchDesc: "Meno scanline · Nessun effetto RGB",
+    toggleOn: "ON", toggleOff: "OFF",
+    offlineReady: "PRONTO OFFLINE", offlineReadyDesc: "Contenuto in cache · Nessuna connessione", deepLinks: "LINK PROFONDI",
+    clearNotes: "CANCELLA LE MIE NOTE", clearNotesDesc: "Eliminare tutte le annotazioni?", clearNotesAlert: "CANCELLA NOTE", clearNotesCta: "CANCELLA",
   },
   common: { next: "AVANTI", back: "INDIETRO", flip: "GIRA", close: "CHIUDI" },
 };
@@ -545,6 +609,13 @@ const zh: Translations = {
       p1: "DePIN网络", p2: "棕地能源", p3: "主权AI", p4: "数字身份", p5: "人力资本",
       b1: "去中心化", b2: "能源套利", b3: "地缘政治", b4: "身份层", b5: "人才护城河",
     }),
+    tabIntel: "情报", tabNotes: "笔记",
+    searchPlaceholder: "搜索章节...", noResults: "// 无匹配章节", holdHint: "长按章节标题保存到笔记",
+    emptyNotesTitle: "暂无标注", emptyNotesBody: "切换到情报选项卡，长按任意章节标题0.6秒保存到此处。",
+    savedSections: "已保存章节", savedSection: "已保存章节",
+    alreadySaved: "★ 已在笔记中", alreadySavedMsg: "此章节已在您的笔记中。",
+    saved: "★ 已保存", savedMsg: "章节已添加到我的笔记。",
+    appendixBadge: "◆ 1本书 · 2个附录（随笔 + 分析）",
   },
   dram: {
     tag: "// 论文 · 内存经济学", title: "DRAM是\n新时代\n黄金。", subtitle: "为何DRAM成为AI基础设施的决定性约束。",
@@ -568,6 +639,7 @@ const zh: Translations = {
     res4Tag: "论文", res4Title: "代币标准", res4Desc: "英伟达之后是什么——AI代币作为下一个储备货币。",
     res5Tag: "X / 推特", res5Title: "@solodkiy_slava", res5Desc: "AI基础设施的实时分析和更新。",
     res6Tag: "领英", res6Title: "Slava Solodkiy", res6Desc: "专业网络和深度帖子。",
+    availabilityTitle: "// 提供11种语言版本",
   },
   quiz: {
     tag: "// 智力测试", title: "测试你的\n知识。", subtitle: "你对AI计算帝国了解多少？",
@@ -577,6 +649,7 @@ const zh: Translations = {
     streak: "连续", finalScore: "最终得分",
     excellent: "杰出分析师", good: "理解良好", keepPracticing: "继续学习",
     leaderboard: "排行榜", clearScores: "清除分数", clearScoresConfirm: "删除所有测验记录？",
+    questions: "题目", newHighScore: "新记录",
   },
   flashcards: {
     tag: "// 学习模式", title: "闪卡。", tapToFlip: "点击翻转", swipeNext: "滑动下一张", cardOf: "/", done: "完成", restart: "重新开始",
@@ -586,6 +659,10 @@ const zh: Translations = {
     about: "关于", version: "版本", website: "网站", author: "作者", authorVal: "斯拉瓦·索洛德基",
     bookLinks: "获取书籍", amazon: "亚马逊", openWeb: "打开网站",
     dataSection: "// 数据", changeLanguage: "更改语言",
+    accessibilitySection: "// 无障碍", reducedGlitch: "减少故障效果", reducedGlitchDesc: "更少扫描线 · 无RGB效果",
+    toggleOn: "开", toggleOff: "关",
+    offlineReady: "支持离线", offlineReadyDesc: "所有内容已缓存 · 无需网络", deepLinks: "深度链接",
+    clearNotes: "清除笔记", clearNotesDesc: "删除所有保存的标注？", clearNotesAlert: "清除笔记", clearNotesCta: "清除",
   },
   common: { next: "下一个", back: "返回", flip: "翻转", close: "关闭" },
 };
@@ -633,6 +710,13 @@ const pt: Translations = {
       p1: "Redes DePIN", p2: "Energia Brownfield", p3: "IA Soberana", p4: "Identidade Digital", p5: "Capital Humano",
       b1: "DESCENTRALIZADO", b2: "ARBITRAGEM DE ENERGIA", b3: "GEOPOLÍTICO", b4: "CAMADA DE IDENTIDADE", b5: "FOSSO DE TALENTOS",
     }),
+    tabIntel: "INTEL", tabNotes: "NOTAS",
+    searchPlaceholder: "PESQUISAR CAPÍTULOS...", noResults: "// NENHUMA SEÇÃO", holdHint: "SEGURE O CABEÇALHO PARA SALVAR",
+    emptyNotesTitle: "NENHUMA ANOTAÇÃO", emptyNotesBody: "Vá para a aba INTEL e segure um cabeçalho 0.6s para salvar aqui.",
+    savedSections: "SEÇÕES SALVAS", savedSection: "SEÇÃO SALVA",
+    alreadySaved: "★ JÁ SALVO", alreadySavedMsg: "Esta seção já está nas suas notas.",
+    saved: "★ SALVO", savedMsg: "Seção adicionada às Minhas Notas.",
+    appendixBadge: "◆ 1 LIVRO · 2 APÊNDICES (ENSAIO + ANÁLISE)",
   },
   dram: {
     tag: "// ENSAIO · ECONOMIA DE MEMÓRIA", title: "DRAM É O\nNOVO\nOURO.", subtitle: "Por que a DRAM tornou-se a restrição vinculante da infraestrutura de IA.",
@@ -656,6 +740,7 @@ const pt: Translations = {
     res4Tag: "ENSAIO", res4Title: "O Padrão Token", res4Desc: "O que vem depois da NVIDIA — o token de IA como a próxima moeda de reserva.",
     res5Tag: "X / TWITTER", res5Title: "@solodkiy_slava", res5Desc: "Análises em tempo real e atualizações sobre infraestrutura de IA.",
     res6Tag: "LINKEDIN", res6Title: "Slava Solodkiy", res6Desc: "Rede profissional e publicações longas.",
+    availabilityTitle: "// DISPONÍVEL EM 11 IDIOMAS",
   },
   quiz: {
     tag: "// TESTE DE INTELIGÊNCIA", title: "TESTE SEU\nCONHECIMENTO.", subtitle: "O quanto você entende do império de cálculo de IA?",
@@ -665,6 +750,7 @@ const pt: Translations = {
     streak: "SEQUÊNCIA", finalScore: "PONTUAÇÃO FINAL",
     excellent: "ANALISTA EXCEPCIONAL", good: "BOM ENTENDIMENTO", keepPracticing: "CONTINUE PRATICANDO",
     leaderboard: "CLASSIFICAÇÃO", clearScores: "LIMPAR PONTUAÇÕES", clearScoresConfirm: "Excluir todo o histórico do quiz?",
+    questions: "PERGUNTAS", newHighScore: "NOVA PONTUAÇÃO MÁXIMA",
   },
   flashcards: {
     tag: "// MODO ESTUDO", title: "FLASHCARDS.", tapToFlip: "TOQUE PARA VIRAR", swipeNext: "DESLIZE PARA PRÓXIMO", cardOf: "DE", done: "CONCLUÍDO", restart: "REINICIAR",
@@ -674,6 +760,10 @@ const pt: Translations = {
     about: "SOBRE", version: "VERSÃO", website: "SITE", author: "AUTOR", authorVal: "SLAVA SOLODKIY",
     bookLinks: "OBTER O LIVRO", amazon: "AMAZON", openWeb: "ABRIR SITE",
     dataSection: "// DADOS", changeLanguage: "ALTERAR IDIOMA",
+    accessibilitySection: "// ACESSIBILIDADE", reducedGlitch: "MODO GLITCH REDUZIDO", reducedGlitchDesc: "Menos scanlines · Sem efeitos RGB",
+    toggleOn: "SIM", toggleOff: "NÃO",
+    offlineReady: "PRONTO OFFLINE", offlineReadyDesc: "Conteúdo em cache · Sem internet necessária", deepLinks: "LINKS PROFUNDOS",
+    clearNotes: "LIMPAR MINHAS NOTAS", clearNotesDesc: "Excluir todas as anotações?", clearNotesAlert: "LIMPAR NOTAS", clearNotesCta: "LIMPAR",
   },
   common: { next: "PRÓXIMO", back: "VOLTAR", flip: "VIRAR", close: "FECHAR" },
 };
@@ -721,6 +811,13 @@ const es: Translations = {
       p1: "Redes DePIN", p2: "Energía Brownfield", p3: "IA Soberana", p4: "Identidad Digital", p5: "Capital Humano",
       b1: "DESCENTRALIZADO", b2: "ARBITRAJE DE ENERGÍA", b3: "GEOPOLÍTICO", b4: "CAPA DE IDENTIDAD", b5: "FOSO DE TALENTO",
     }),
+    tabIntel: "INTEL", tabNotes: "NOTAS",
+    searchPlaceholder: "BUSCAR CAPÍTULOS...", noResults: "// SIN SECCIONES", holdHint: "MANTENER EL ENCABEZADO PARA GUARDAR",
+    emptyNotesTitle: "SIN ANOTACIONES", emptyNotesBody: "Ve a la pestaña INTEL y mantén un encabezado 0.6s para guardarlo aquí.",
+    savedSections: "SECCIONES GUARDADAS", savedSection: "SECCIÓN GUARDADA",
+    alreadySaved: "★ YA GUARDADO", alreadySavedMsg: "Esta sección ya está en tus notas.",
+    saved: "★ GUARDADO", savedMsg: "Sección añadida a Mis Notas.",
+    appendixBadge: "◆ 1 LIBRO · 2 APÉNDICES (ENSAYO + ANÁLISIS)",
   },
   dram: {
     tag: "// ENSAYO · ECONOMÍA DE MEMORIA", title: "DRAM ES\nEL NUEVO\nORO.", subtitle: "Por qué la DRAM se ha convertido en la restricción vinculante de la infraestructura IA.",
@@ -744,6 +841,7 @@ const es: Translations = {
     res4Tag: "ENSAYO", res4Title: "El Estándar Token", res4Desc: "Qué viene después de NVIDIA — el token de IA como la próxima moneda de reserva.",
     res5Tag: "X / TWITTER", res5Title: "@solodkiy_slava", res5Desc: "Análisis en tiempo real y actualizaciones sobre infraestructura IA.",
     res6Tag: "LINKEDIN", res6Title: "Slava Solodkiy", res6Desc: "Red profesional y publicaciones extensas.",
+    availabilityTitle: "// DISPONIBLE EN 11 IDIOMAS",
   },
   quiz: {
     tag: "// PRUEBA DE INTELIGENCIA", title: "PON A PRUEBA\nTU CONOCIMIENTO.", subtitle: "¿Cuánto entiendes del imperio de cómputo IA?",
@@ -753,6 +851,7 @@ const es: Translations = {
     streak: "RACHA", finalScore: "PUNTUACIÓN FINAL",
     excellent: "ANALISTA EXCEPCIONAL", good: "BUENA COMPRENSIÓN", keepPracticing: "SIGUE PRACTICANDO",
     leaderboard: "CLASIFICACIÓN", clearScores: "BORRAR PUNTUACIONES", clearScoresConfirm: "¿Eliminar todo el historial del quiz?",
+    questions: "PREGUNTAS", newHighScore: "NUEVO RÉCORD",
   },
   flashcards: {
     tag: "// MODO ESTUDIO", title: "FLASHCARDS.", tapToFlip: "TOCA PARA VOLTEAR", swipeNext: "DESLIZA PARA SIGUIENTE", cardOf: "DE", done: "COMPLETADO", restart: "REINICIAR",
@@ -762,6 +861,10 @@ const es: Translations = {
     about: "ACERCA DE", version: "VERSIÓN", website: "SITIO WEB", author: "AUTOR", authorVal: "SLAVA SOLODKIY",
     bookLinks: "OBTENER EL LIBRO", amazon: "AMAZON", openWeb: "ABRIR SITIO WEB",
     dataSection: "// DATOS", changeLanguage: "CAMBIAR IDIOMA",
+    accessibilitySection: "// ACCESIBILIDAD", reducedGlitch: "MODO GLITCH REDUCIDO", reducedGlitchDesc: "Menos scanlines · Sin efectos RGB",
+    toggleOn: "SÍ", toggleOff: "NO",
+    offlineReady: "LISTO SIN CONEXIÓN", offlineReadyDesc: "Contenido en caché · Sin internet", deepLinks: "ENLACES PROFUNDOS",
+    clearNotes: "BORRAR MIS NOTAS", clearNotesDesc: "¿Eliminar todas las anotaciones?", clearNotesAlert: "BORRAR NOTAS", clearNotesCta: "BORRAR",
   },
   common: { next: "SIGUIENTE", back: "ATRÁS", flip: "VOLTEAR", close: "CERRAR" },
 };
@@ -809,6 +912,13 @@ const ja: Translations = {
       p1: "DePINネットワーク", p2: "ブラウンフィールドエネルギー", p3: "ソブリンAI", p4: "デジタルアイデンティティ", p5: "人的資本",
       b1: "分散型", b2: "エネルギーアービトラージ", b3: "地政学的", b4: "アイデンティティ層", b5: "タレントモート",
     }),
+    tabIntel: "情報", tabNotes: "ノート",
+    searchPlaceholder: "チャプター検索...", noResults: "// 一致するセクションなし", holdHint: "セクションヘッダーを長押しして保存",
+    emptyNotesTitle: "ハイライトなし", emptyNotesBody: "INTELタブに切り替えてセクションヘッダーを0.6秒長押しして保存。",
+    savedSections: "保存済みセクション", savedSection: "保存済みセクション",
+    alreadySaved: "★ 既に保存済み", alreadySavedMsg: "このセクションはすでにノートにあります。",
+    saved: "★ 保存しました", savedMsg: "セクションをマイノートに追加しました。",
+    appendixBadge: "◆ 1冊 · 付録2点（エッセイ + 分析）",
   },
   dram: {
     tag: "// エッセイ · メモリ経済学", title: "DRAMは\n新しい\n金だ。", subtitle: "DRAMがAIインフラの決定的制約になった理由。",
@@ -832,6 +942,7 @@ const ja: Translations = {
     res4Tag: "エッセイ", res4Title: "トークンスタンダード", res4Desc: "NVIDIAの後に来るもの — 次の基軸通貨としてのAIトークン。",
     res5Tag: "X / ツイッター", res5Title: "@solodkiy_slava", res5Desc: "AIインフラのリアルタイム分析と更新。",
     res6Tag: "リンクトイン", res6Title: "Slava Solodkiy", res6Desc: "プロフェッショナルネットワークと長文投稿。",
+    availabilityTitle: "// 11言語で利用可能",
   },
   quiz: {
     tag: "// 知識テスト", title: "知識を\nテストする。", subtitle: "AIコンピューティング帝国をどれだけ理解していますか？",
@@ -841,6 +952,7 @@ const ja: Translations = {
     streak: "連続", finalScore: "最終スコア",
     excellent: "卓越したアナリスト", good: "良好な理解", keepPracticing: "引き続き学習",
     leaderboard: "ランキング", clearScores: "スコアを消去", clearScoresConfirm: "すべてのクイズ履歴を削除しますか？",
+    questions: "問題数", newHighScore: "新記録",
   },
   flashcards: {
     tag: "// 学習モード", title: "フラッシュカード。", tapToFlip: "タップして裏返す", swipeNext: "スワイプで次へ", cardOf: "/", done: "完了", restart: "再起動",
@@ -850,6 +962,10 @@ const ja: Translations = {
     about: "について", version: "バージョン", website: "ウェブサイト", author: "著者", authorVal: "スラバ・ソロドキー",
     bookLinks: "本を入手", amazon: "Amazon", openWeb: "ウェブサイトを開く",
     dataSection: "// データ", changeLanguage: "言語を変更",
+    accessibilitySection: "// アクセシビリティ", reducedGlitch: "グリッチ軽減モード", reducedGlitchDesc: "スキャンライン削減 · RGBエフェクトなし",
+    toggleOn: "オン", toggleOff: "オフ",
+    offlineReady: "オフライン対応", offlineReadyDesc: "コンテンツをキャッシュ済 · インターネット不要", deepLinks: "ディープリンク",
+    clearNotes: "ノートを消去", clearNotesDesc: "保存したハイライトをすべて削除しますか？", clearNotesAlert: "ノートを消去", clearNotesCta: "消去",
   },
   common: { next: "次へ", back: "戻る", flip: "裏返す", close: "閉じる" },
 };
@@ -897,6 +1013,13 @@ const ko: Translations = {
       p1: "DePIN 네트워크", p2: "브라운필드 에너지", p3: "주권 AI", p4: "디지털 아이덴티티", p5: "인적 자본",
       b1: "탈중앙화", b2: "에너지 차익거래", b3: "지정학적", b4: "아이덴티티 레이어", b5: "인재 해자",
     }),
+    tabIntel: "정보", tabNotes: "노트",
+    searchPlaceholder: "챕터 검색...", noResults: "// 일치하는 섹션 없음", holdHint: "섹션 제목을 길게 눌러 저장",
+    emptyNotesTitle: "하이라이트 없음", emptyNotesBody: "정보 탭으로 이동하여 섹션 제목을 0.6초 길게 눌러 저장하세요.",
+    savedSections: "저장된 섹션", savedSection: "저장된 섹션",
+    alreadySaved: "★ 이미 저장됨", alreadySavedMsg: "이 섹션은 이미 노트에 있습니다.",
+    saved: "★ 저장됨", savedMsg: "섹션이 내 노트에 추가되었습니다.",
+    appendixBadge: "◆ 책 1권 · 부록 2개 (에세이 + 분석)",
   },
   dram: {
     tag: "// 에세이 · 메모리 경제학", title: "DRAM은\n새로운\n금이다。", subtitle: "DRAM이 AI 인프라의 결정적 제약이 된 이유.",
@@ -920,6 +1043,7 @@ const ko: Translations = {
     res4Tag: "에세이", res4Title: "토큰 표준", res4Desc: "엔비디아 이후 무엇이 오는가 — 다음 기축통화로서의 AI 토큰.",
     res5Tag: "X / 트위터", res5Title: "@solodkiy_slava", res5Desc: "AI 인프라에 대한 실시간 분석 및 업데이트.",
     res6Tag: "링크드인", res6Title: "Slava Solodkiy", res6Desc: "전문 네트워크 및 장문 게시물.",
+    availabilityTitle: "// 11개 언어로 이용 가능",
   },
   quiz: {
     tag: "// 지식 테스트", title: "지식을\n테스트하세요。", subtitle: "AI 컴퓨팅 제국을 얼마나 이해하나요?",
@@ -929,6 +1053,7 @@ const ko: Translations = {
     streak: "연속", finalScore: "최종 점수",
     excellent: "탁월한 분석가", good: "양호한 이해", keepPracticing: "계속 학습",
     leaderboard: "리더보드", clearScores: "점수 초기화", clearScoresConfirm: "모든 퀴즈 기록을 삭제하시겠습니까?",
+    questions: "문제", newHighScore: "새 최고 점수",
   },
   flashcards: {
     tag: "// 학습 모드", title: "플래시카드。", tapToFlip: "탭하여 뒤집기", swipeNext: "스와이프하여 다음으로", cardOf: "/", done: "완료", restart: "다시 시작",
@@ -938,6 +1063,10 @@ const ko: Translations = {
     about: "정보", version: "버전", website: "웹사이트", author: "저자", authorVal: "슬라바 솔로드키",
     bookLinks: "책 구매", amazon: "Amazon", openWeb: "웹사이트 열기",
     dataSection: "// 데이터", changeLanguage: "언어 변경",
+    accessibilitySection: "// 접근성", reducedGlitch: "글리치 줄이기", reducedGlitchDesc: "스캔라인 감소 · RGB 효과 없음",
+    toggleOn: "켜짐", toggleOff: "꺼짐",
+    offlineReady: "오프라인 사용 가능", offlineReadyDesc: "모든 콘텐츠 캐시됨 · 인터넷 불필요", deepLinks: "딥 링크",
+    clearNotes: "노트 지우기", clearNotesDesc: "저장된 모든 하이라이트를 삭제하시겠습니까?", clearNotesAlert: "노트 지우기", clearNotesCta: "지우기",
   },
   common: { next: "다음", back: "뒤로", flip: "뒤집기", close: "닫기" },
 };
@@ -985,6 +1114,13 @@ const ru: Translations = {
       p1: "Сети DePIN", p2: "Буроземная энергия", p3: "Суверенный ИИ", p4: "Цифровая идентичность", p5: "Человеческий капитал",
       b1: "ДЕЦЕНТРАЛИЗОВАННЫЙ", b2: "ЭНЕРГЕТИЧЕСКИЙ АРБИТРАЖ", b3: "ГЕОПОЛИТИЧЕСКИЙ", b4: "СЛОЙ ИДЕНТИЧНОСТИ", b5: "РОВ ТАЛАНТОВ",
     }),
+    tabIntel: "ДАННЫЕ", tabNotes: "ЗАМЕТКИ",
+    searchPlaceholder: "ПОИСК ГЛАВ...", noResults: "// РАЗДЕЛЫ НЕ НАЙДЕНЫ", holdHint: "УДЕРЖИВАЙТЕ ЗАГОЛОВОК ДЛЯ СОХРАНЕНИЯ",
+    emptyNotesTitle: "НЕТ ВЫДЕЛЕНИЙ", emptyNotesBody: "Перейдите на вкладку ДАННЫЕ и удерживайте заголовок раздела 0.6с для сохранения.",
+    savedSections: "СОХРАНЁННЫХ РАЗДЕЛОВ", savedSection: "СОХРАНЁННЫЙ РАЗДЕЛ",
+    alreadySaved: "★ УЖЕ СОХРАНЕНО", alreadySavedMsg: "Этот раздел уже в ваших заметках.",
+    saved: "★ СОХРАНЕНО", savedMsg: "Раздел добавлен в «Мои заметки».",
+    appendixBadge: "◆ 1 КНИГА · 2 ПРИЛОЖЕНИЯ (ЭССЕ + АНАЛИЗ)",
   },
   dram: {
     tag: "// ЭССЕ · ЭКОНОМИКА ПАМЯТИ", title: "DRAM —\nНОВОЕ\nЗОЛОТО.", subtitle: "Почему DRAM стала связующим ограничением инфраструктуры ИИ.",
@@ -1008,6 +1144,7 @@ const ru: Translations = {
     res4Tag: "ЭССЕ", res4Title: "Стандарт токена", res4Desc: "Что придёт после NVIDIA — токен ИИ как следующая резервная валюта.",
     res5Tag: "X / ТВИТТЕР", res5Title: "@solodkiy_slava", res5Desc: "Анализ в реальном времени и обновления об ИИ-инфраструктуре.",
     res6Tag: "LINKEDIN", res6Title: "Slava Solodkiy", res6Desc: "Профессиональная сеть и развёрнутые публикации.",
+    availabilityTitle: "// ДОСТУПНА НА 11 ЯЗЫКАХ",
   },
   quiz: {
     tag: "// ТЕСТ ЗНАНИЙ", title: "ПРОВЕРЬ\nСВОИ\nЗНАНИЯ.", subtitle: "Насколько хорошо вы понимаете вычислительную империю ИИ?",
@@ -1017,6 +1154,7 @@ const ru: Translations = {
     streak: "СЕРИЯ", finalScore: "ИТОГОВЫЙ СЧЁТ",
     excellent: "ВЫДАЮЩИЙСЯ АНАЛИТИК", good: "ХОРОШЕЕ ПОНИМАНИЕ", keepPracticing: "ПРОДОЛЖАЙ УЧИТЬСЯ",
     leaderboard: "РЕЙТИНГ", clearScores: "ОЧИСТИТЬ ОЧКИ", clearScoresConfirm: "Удалить всю историю тестов?",
+    questions: "ВОПРОСЫ", newHighScore: "НОВЫЙ РЕКОРД",
   },
   flashcards: {
     tag: "// РЕЖИМ ОБУЧЕНИЯ", title: "КАРТОЧКИ.", tapToFlip: "НАЖМИТЕ, ЧТОБЫ ПЕРЕВЕРНУТЬ", swipeNext: "СМАХНИТЕ ДЛЯ СЛЕДУЮЩЕЙ", cardOf: "ИЗ", done: "ЗАВЕРШЕНО", restart: "НАЧАТЬ СНОВА",
@@ -1026,6 +1164,10 @@ const ru: Translations = {
     about: "О ПРОГРАММЕ", version: "ВЕРСИЯ", website: "ВЕБ-САЙТ", author: "АВТОР", authorVal: "СЛАВА СОЛОДКИЙ",
     bookLinks: "КУПИТЬ КНИГУ", amazon: "AMAZON", openWeb: "ОТКРЫТЬ САЙТ",
     dataSection: "// ДАННЫЕ", changeLanguage: "ИЗМЕНИТЬ ЯЗЫК",
+    accessibilitySection: "// ДОСТУПНОСТЬ", reducedGlitch: "УМЕНЬШЕННЫЙ ГЛИТЧ-РЕЖИМ", reducedGlitchDesc: "Меньше скан-линий · Без RGB-эффектов",
+    toggleOn: "ВКЛ", toggleOff: "ВЫКЛ",
+    offlineReady: "ДОСТУПНО ОФЛАЙН", offlineReadyDesc: "Весь контент кэширован · Без интернета", deepLinks: "ГЛУБОКИЕ ССЫЛКИ",
+    clearNotes: "ОЧИСТИТЬ МОИ ЗАМЕТКИ", clearNotesDesc: "Удалить все сохранённые выделения?", clearNotesAlert: "ОЧИСТИТЬ ЗАМЕТКИ", clearNotesCta: "ОЧИСТИТЬ",
   },
   common: { next: "ДАЛЕЕ", back: "НАЗАД", flip: "ПЕРЕВЕРНУТЬ", close: "ЗАКРЫТЬ" },
 };
@@ -1073,6 +1215,13 @@ const uk: Translations = {
       p1: "Мережі DePIN", p2: "Буроземна енергетика", p3: "Суверенний ШІ", p4: "Цифрова ідентичність", p5: "Людський капітал",
       b1: "ДЕЦЕНТРАЛІЗОВАНИЙ", b2: "ЕНЕРГЕТИЧНИЙ АРБІТРАЖ", b3: "ГЕОПОЛІТИЧНИЙ", b4: "ШАР ІДЕНТИЧНОСТІ", b5: "РІВ ТАЛАНТІВ",
     }),
+    tabIntel: "ДАНІ", tabNotes: "НОТАТКИ",
+    searchPlaceholder: "ПОШУК РОЗДІЛІВ...", noResults: "// РОЗДІЛИ НЕ ЗНАЙДЕНО", holdHint: "УТРИМУЙТЕ ЗАГОЛОВОК ДЛЯ ЗБЕРЕЖЕННЯ",
+    emptyNotesTitle: "НЕМАЄ ВИДІЛЕНЬ", emptyNotesBody: "Перейдіть на вкладку ДАНІ і утримуйте заголовок розділу 0.6с для збереження.",
+    savedSections: "ЗБЕРЕЖЕНИХ РОЗДІЛІВ", savedSection: "ЗБЕРЕЖЕНИЙ РОЗДІЛ",
+    alreadySaved: "★ ВЖЕ ЗБЕРЕЖЕНО", alreadySavedMsg: "Цей розділ вже є у ваших нотатках.",
+    saved: "★ ЗБЕРЕЖЕНО", savedMsg: "Розділ додано до «Моїх нотаток».",
+    appendixBadge: "◆ 1 КНИГА · 2 ДОДАТКИ (ЕСЕЙ + АНАЛІЗ)",
   },
   dram: {
     tag: "// ЕСЕЙ · ЕКОНОМІКА ПАМ'ЯТІ", title: "DRAM —\nНОВЕ\nЗОЛОТО.", subtitle: "Чому DRAM стала зв'язуючим обмеженням інфраструктури ШІ.",
@@ -1096,6 +1245,7 @@ const uk: Translations = {
     res4Tag: "ЕСЕЙ", res4Title: "Стандарт токена", res4Desc: "Що прийде після NVIDIA — токен ШІ як наступна резервна валюта.",
     res5Tag: "X / ТВІТТЕР", res5Title: "@solodkiy_slava", res5Desc: "Аналіз у реальному часі та оновлення про ШІ-інфраструктуру.",
     res6Tag: "LINKEDIN", res6Title: "Slava Solodkiy", res6Desc: "Професійна мережа та розгорнуті публікації.",
+    availabilityTitle: "// ДОСТУПНА 11 МОВАМИ",
   },
   quiz: {
     tag: "// ТЕСТ ЗНАНЬ", title: "ПЕРЕВІР\nСВОЇ\nЗНАННЯ.", subtitle: "Наскільки добре ви розумієте обчислювальну імперію ШІ?",
@@ -1105,6 +1255,7 @@ const uk: Translations = {
     streak: "СЕРІЯ", finalScore: "ПІДСУМКОВИЙ РАХУНОК",
     excellent: "ВИДАТНИЙ АНАЛІТИК", good: "ХОРОШЕ РОЗУМІННЯ", keepPracticing: "ПРОДОВЖУЙ ВЧИТИСЯ",
     leaderboard: "РЕЙТИНГ", clearScores: "ОЧИСТИТИ ОЧКИ", clearScoresConfirm: "Видалити всю історію тестів?",
+    questions: "ПИТАНЬ", newHighScore: "НОВИЙ РЕКОРД",
   },
   flashcards: {
     tag: "// РЕЖИМ НАВЧАННЯ", title: "КАРТКИ.", tapToFlip: "НАТИСНІТЬ, ЩОБ ПЕРЕГОРНУТИ", swipeNext: "ЗМАХНІТЬ ДЛЯ НАСТУПНОЇ", cardOf: "З", done: "ЗАВЕРШЕНО", restart: "ПОЧАТИ ЗНОВУ",
@@ -1114,6 +1265,10 @@ const uk: Translations = {
     about: "ПРО ПРОГРАМУ", version: "ВЕРСІЯ", website: "ВЕБ-САЙТ", author: "АВТОР", authorVal: "СЛАВА СОЛОДКІЙ",
     bookLinks: "КУПИТИ КНИГУ", amazon: "AMAZON", openWeb: "ВІДКРИТИ САЙТ",
     dataSection: "// ДАНІ", changeLanguage: "ЗМІНИТИ МОВУ",
+    accessibilitySection: "// ДОСТУПНІСТЬ", reducedGlitch: "ЗМЕНШЕНИЙ ГЛІТЧ-РЕЖИМ", reducedGlitchDesc: "Менше скан-ліній · Без RGB-ефектів",
+    toggleOn: "УВМ", toggleOff: "ВИМК",
+    offlineReady: "ДОСТУПНО ОФЛАЙН", offlineReadyDesc: "Весь контент кешовано · Без інтернету", deepLinks: "ГЛИБОКІ ПОСИЛАННЯ",
+    clearNotes: "ОЧИСТИТИ МОЇ НОТАТКИ", clearNotesDesc: "Видалити всі збережені виділення?", clearNotesAlert: "ОЧИСТИТИ НОТАТКИ", clearNotesCta: "ОЧИСТИТИ",
   },
   common: { next: "ДАЛІ", back: "НАЗАД", flip: "ПЕРЕГОРНУТИ", close: "ЗАКРИТИ" },
 };

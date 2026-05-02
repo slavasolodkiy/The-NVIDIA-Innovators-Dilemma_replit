@@ -168,7 +168,7 @@ export default function QuizScreen() {
             <View style={[styles.startStats, { borderColor: colors.border }]}>
               <View style={[styles.startStat, { borderRightWidth: 1, borderRightColor: colors.border }]}>
                 <Text style={[styles.startStatVal, { color: colors.orange }]}>{quizQuestions.length}</Text>
-                <Text style={[styles.startStatKey, { color: colors.graphite }]}>QUESTIONS</Text>
+                <Text style={[styles.startStatKey, { color: colors.graphite }]}>{t.quiz.questions}</Text>
               </View>
               <View style={styles.startStat}>
                 <Text style={[styles.startStatVal, { color: colors.gold }]}>{topScore}</Text>
@@ -219,7 +219,10 @@ export default function QuizScreen() {
       <View style={[styles.root, { backgroundColor: colors.ink }]}>
         <ScanlineOverlay />
         <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: topPad + 32, paddingBottom: bottomPad + 100, paddingHorizontal: 24 }} showsVerticalScrollIndicator={false}>
-          <Text style={[styles.finishTag, { color: colors.orange }]}>{t.quiz.tag}</Text>
+          <View style={styles.finishHeader}>
+            <Text style={[styles.finishTag, { color: colors.orange }]}>{t.quiz.tag}</Text>
+            <LanguageToggle />
+          </View>
           <GlitchText text={t.quiz.finalScore} style={[styles.finishLabel, { color: colors.cream }]} speed={20} />
           <Text style={[styles.finishScore, { color: pct >= 0.85 ? colors.lime : pct >= 0.6 ? colors.gold : colors.orange }]}>
             {finishedScore}/{questions.length}
@@ -228,7 +231,7 @@ export default function QuizScreen() {
 
           {finishedScore === topScore && finishedScore > 0 && (
             <View style={[styles.newHighScore, { borderColor: colors.lime }]}>
-              <Text style={[styles.newHighScoreText, { color: colors.lime }]}>NEW HIGH SCORE</Text>
+              <Text style={[styles.newHighScoreText, { color: colors.lime }]}>{t.quiz.newHighScore}</Text>
             </View>
           )}
 
@@ -272,6 +275,7 @@ export default function QuizScreen() {
           <Text style={[styles.quizProgress, { color: colors.graphite }]}>
             {currentIndex + 1} {t.quiz.questionOf} {questions.length}
           </Text>
+          <LanguageToggle />
           <View style={styles.scoreChip}>
             <Text style={[styles.scoreChipLabel, { color: colors.graphite }]}>{t.quiz.score}</Text>
             <Text style={[styles.scoreChipVal, { color: colors.orange }]}>{score}</Text>
@@ -381,7 +385,8 @@ const styles = StyleSheet.create({
   explanation: { marginTop: 20, borderWidth: 1, padding: 16 },
   explanationLabel: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 8 },
   explanationText: { fontFamily: "Inter_400Regular", fontSize: 13, lineHeight: 20 },
-  finishTag: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 2, textTransform: "uppercase", marginBottom: 12 },
+  finishHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
+  finishTag: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 2, textTransform: "uppercase" },
   finishLabel: { fontFamily: "Inter_700Bold", fontSize: 18, letterSpacing: 1, textTransform: "uppercase", marginBottom: 16 },
   finishScore: { fontFamily: "Inter_700Bold", fontSize: 72, letterSpacing: -2, lineHeight: 72, marginBottom: 8 },
   finishPerf: { fontFamily: "Inter_700Bold", fontSize: 14, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 24 },

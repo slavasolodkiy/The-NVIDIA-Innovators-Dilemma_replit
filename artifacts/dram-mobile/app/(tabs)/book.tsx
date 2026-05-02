@@ -1,10 +1,13 @@
 import React, { useState } from "react";
 import {
+  Alert,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -14,16 +17,57 @@ import { ScanlineOverlay } from "@/components/ScanlineOverlay";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { useLang } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
+import { useHighlights } from "@/hooks/useHighlights";
 
-function CollapseSection({ title, tag, children }: { title: string; tag: string; children: React.ReactNode }) {
+const ALL_STORES = [
+  { name: "Amazon US", region: "United States", url: "https://amazon.com/dp/B0GCZA70NY" },
+  { name: "Apple Books", region: "Apple Store", url: "https://books.apple.com/us/book/the-nvidia-innovators-dilemma/id6765670316" },
+  { name: "Barnes & Noble", region: "United States", url: "https://www.barnesandnoble.com/w/the-nvidia-innovators-dilemma-slava-solodkiy/1150068107" },
+  { name: "Kobo", region: "Global", url: "https://www.kobo.com/gb/en/ebook/the-nvidia-innovator-s-dilemma" },
+  { name: "Everand", region: "Global", url: "https://www.everand.com/book/1033632193/The-Nvidia-Innovator-s-Dilemma" },
+  { name: "Bookshop.org", region: "United States", url: "https://bookshop.org/p/books/the-nvidia-innovator-s-dilemma-slava-solodkiy/9c14452f225f0706" },
+  { name: "Thalia", region: "Germany", url: "https://www.thalia.de/shop/home/artikeldetails/A1079613287" },
+  { name: "Smashwords", region: "Global", url: "https://www.smashwords.com/books/view/2022379" },
+  { name: "Draft2Digital", region: "Global", url: "https://books2read.com/u/meWRNg" },
+  { name: "DRAM.gold", region: "Official Website", url: "https://dram.gold" },
+];
+
+function sectionHidden(search: string, ...fields: string[]): boolean {
+  if (!search.trim()) return false;
+  const q = search.toLowerCase().trim();
+  return !fields.some((f) => f.toLowerCase().includes(q));
+}
+
+function CollapseSection({
+  title, tag, children, highlighted, onLongPress, searchHidden,
+}: {
+  title: string;
+  tag: string;
+  children: React.ReactNode;
+  highlighted?: boolean;
+  onLongPress?: () => void;
+  searchHidden?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const colors = useColors();
 
+  if (searchHidden) return null;
+
   return (
     <View style={[styles.section, { borderColor: colors.border }]}>
-      <Pressable onPress={() => setOpen(!open)} style={styles.sectionHeader}>
+      <Pressable
+        onPress={() => setOpen(!open)}
+        onLongPress={onLongPress}
+        delayLongPress={600}
+        style={styles.sectionHeader}
+      >
         <View style={{ flex: 1 }}>
-          <Text style={[styles.sectionTag, { color: colors.orange }]}>{tag}</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 }}>
+            <Text style={[styles.sectionTag, { color: colors.orange }]}>{tag}</Text>
+            {highlighted && (
+              <View style={[styles.highlightDot, { backgroundColor: colors.gold }]} />
+            )}
+          </View>
           <Text style={[styles.sectionTitle, { color: colors.ink }]}>{title}</Text>
         </View>
         <Feather name={open ? "minus" : "plus"} size={20} color={colors.orange} />
@@ -39,6 +83,19 @@ export default function BookScreen() {
   const { t } = useLang();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
+
+  const [activeTab, setActiveTab] = useState<"content" | "notes">("content");
+  const [search, setSearch] = useState("");
+  const { highlights, addHighlight, removeHighlight, isHighlighted } = useHighlights();
+
+  function handleHighlight(section: string, tag: string) {
+    if (isHighlighted(section)) {
+      Alert.alert("★ ALREADY SAVED", "This section is already in your notes.");
+      return;
+    }
+    addHighlight(section, tag);
+    Alert.alert("★ SAVED", "Section added to My Notes.");
+  }
 
   const disruptions = [
     { num: "01", title: t.book.disruption1Title, body: t.book.disruption1Body, stat: t.book.disruption1Stat },
@@ -64,6 +121,16 @@ export default function BookScreen() {
     { q: t.book.sgQ5, a: t.book.sgA5 },
   ];
 
+  const allHidden =
+    search.trim() &&
+    sectionHidden(search, t.book.officialTitle, t.book.official, "nvidia trap 5 trillion christensen official overview") &&
+    sectionHidden(search, t.book.ironicTitle, t.book.ironic, "ironic anti overview satire 75% margin shoreditch") &&
+    sectionHidden(search, t.book.briefingTitle, t.book.briefing, "briefing classification intelligence market risks investment") &&
+    sectionHidden(search, t.book.disruptions, t.book.disruptionsTag, "cuda disruption workload hyperscaler asic inference edge biological") &&
+    sectionHidden(search, t.book.pillars, t.book.pillarsTag, "depin brownfield sovereign identity human capital") &&
+    sectionHidden(search, t.book.sgTitle, t.book.studyGuide, "study guide questions exam hbm training inference") &&
+    sectionHidden(search, t.settings.bookLinks, t.book.purchaseTag, "buy purchase amazon apple kobo bookshop store thalia smashwords");
+
   return (
     <View style={[styles.root, { backgroundColor: colors.cream }]}>
       <ScanlineOverlay />
@@ -71,6 +138,7 @@ export default function BookScreen() {
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingTop: topPad + 16, paddingBottom: bottomPad + 100 }}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         <View style={styles.pageHeader}>
           <Text style={[styles.tag, { color: colors.orange }]}>{t.book.tag}</Text>
@@ -80,6 +148,9 @@ export default function BookScreen() {
         <View style={styles.hero}>
           <GlitchText text={t.book.title} style={[styles.heroTitle, { color: colors.ink }]} speed={25} />
           <Text style={[styles.heroSubtitle, { color: colors.graphite }]}>{t.book.subtitle}</Text>
+          <View style={[styles.appendixNote, { borderColor: colors.border }]}>
+            <Text style={[styles.appendixLabel, { color: colors.lime }]}>◆ 1 BOOK · 2 APPENDIXES (ESSAY + ANALYSIS)</Text>
+          </View>
           <View style={[styles.metaRow, { borderTopColor: colors.border }]}>
             <Text style={[styles.metaItem, { color: colors.graphite }]}>{t.book.metaBy} <Text style={{ color: colors.ink }}>{t.book.author}</Text></Text>
             <Text style={[styles.metaItem, { color: colors.graphite }]}>{t.book.metaApr} <Text style={{ color: colors.ink }}>2026</Text></Text>
@@ -87,98 +158,242 @@ export default function BookScreen() {
           </View>
         </View>
 
-        <View style={{ paddingHorizontal: 16 }}>
-          <CollapseSection title={t.book.officialTitle} tag={`◆ ${t.book.official}`}>
-            <Text style={[styles.bodyText, { color: colors.ink }]}>{t.book.overviewBody1}</Text>
-            <View style={[styles.pullQuote, { borderLeftColor: colors.orange }]}>
-              <Text style={[styles.pullText, { color: colors.ink }]}>{t.book.overviewPullQuote}</Text>
-            </View>
-            <Text style={[styles.bodyText, { color: colors.ink }]}>{t.book.overviewBody2}</Text>
-            <Text style={[styles.bodyText, { color: colors.ink }]}>{t.book.overviewBody3}</Text>
-          </CollapseSection>
-
-          <CollapseSection title={t.book.ironicTitle} tag={`◆ ${t.book.ironic}`}>
-            <Text style={[styles.ironicTag, { color: colors.lime }]}>{t.book.ironicSubtitle}</Text>
-            <Text style={[styles.bodyText, { color: colors.ink }]}>{t.book.ironicBody1}</Text>
-            <Text style={[styles.bodyText, { color: colors.ink }]}>{t.book.ironicBody2}</Text>
-            <View style={[styles.pullQuote, { borderLeftColor: colors.lime }]}>
-              <Text style={[styles.pullText, { color: colors.ink }]}>{t.book.ironicPullQuote}</Text>
-            </View>
-            <Text style={[styles.bodyText, { color: colors.ink }]}>{t.book.ironicBody3}</Text>
-          </CollapseSection>
-
-          <CollapseSection title={t.book.briefingTitle} tag={`◆ ${t.book.briefing}`}>
-            <View style={[styles.clsRow, { borderColor: colors.border }]}>
-              <Text style={[styles.clsText, { color: colors.orange }]}>{t.book.briefingCls}</Text>
-            </View>
-            {[
-              { label: t.book.briefingP1, body: t.book.briefingP1Body },
-              { label: t.book.briefingP2, body: t.book.briefingP2Body },
-              { label: t.book.briefingP3, body: t.book.briefingP3Body },
-            ].map((pt) => (
-              <View key={pt.label} style={[styles.briefingPoint, { borderLeftColor: colors.gold }]}>
-                <Text style={[styles.briefingLabel, { color: colors.gold }]}>{pt.label}</Text>
-                <Text style={[styles.briefingBody, { color: colors.ink }]}>{pt.body}</Text>
-              </View>
-            ))}
-          </CollapseSection>
-
-          <CollapseSection title={t.book.disruptions} tag={t.book.disruptionsTag}>
-            {disruptions.map((d) => (
-              <View key={d.num} style={[styles.crackCard, { borderColor: colors.border }]}>
-                <Text style={[styles.crackNum, { color: colors.orange }]}>{t.book.disruptionLabel} {d.num}</Text>
-                <Text style={[styles.crackTitle, { color: colors.ink }]}>{d.title}</Text>
-                <Text style={[styles.crackBody, { color: colors.graphite }]}>{d.body}</Text>
-                <View style={[styles.crackStat, { borderTopColor: colors.border }]}>
-                  <Text style={[styles.crackStatText, { color: colors.graphite }]}>{d.stat}</Text>
-                </View>
-              </View>
-            ))}
-          </CollapseSection>
-
-          <CollapseSection title={t.book.pillars} tag={t.book.pillarsTag}>
-            {pillars.map((p) => (
-              <View key={p.num} style={[styles.pillarCard, { backgroundColor: colors.ink }]}>
-                <View style={styles.pillarHeader}>
-                  <View style={[styles.pillarIcon, { borderColor: colors.lime }]}>
-                    <View style={[styles.pillarIconFill, { backgroundColor: colors.lime }]} />
-                  </View>
-                  <View style={[styles.pillarBadge, { borderColor: colors.lime }]}>
-                    <Text style={[styles.pillarBadgeText, { color: colors.lime }]}>{p.badge}</Text>
-                  </View>
-                </View>
-                <Text style={[styles.pillarTitle, { color: colors.cream }]}>{p.title}</Text>
-                <Text style={[styles.pillarBody, { color: "#c4bca8" }]}>{p.body}</Text>
-              </View>
-            ))}
-          </CollapseSection>
-
-          <CollapseSection title={t.book.sgTitle} tag={`◆ ${t.book.studyGuide}`}>
-            <Text style={[styles.sgNote, { color: colors.orange }]}>{t.book.sgNote}</Text>
-            {studyQA.map((item, i) => (
-              <View key={i} style={[styles.sgCard, { borderColor: colors.border }]}>
-                <Text style={[styles.sgQ, { color: colors.ink }]}>Q{i + 1}. {item.q}</Text>
-                <View style={[styles.sgDivider, { backgroundColor: colors.orange }]} />
-                <Text style={[styles.sgA, { color: colors.graphite }]}>{item.a}</Text>
-              </View>
-            ))}
-          </CollapseSection>
-
-          <CollapseSection title={t.settings.bookLinks} tag={t.book.purchaseTag}>
-            {[
-              { name: "Amazon US", region: "United States", url: "https://amazon.com/dp/B0GCZA70NY" },
-              { name: "Amazon UK", region: "United Kingdom", url: "https://amazon.co.uk" },
-              { name: "Amazon DE", region: "Germany", url: "https://amazon.de" },
-              { name: "DRAM.gold", region: t.settings.website, url: "https://dram.gold" },
-            ].map((store) => (
-              <View key={store.name} style={[styles.storeCard, { borderColor: colors.border }]}>
-                <Text style={[styles.storeName, { color: colors.ink }]}>{store.name}</Text>
-                <Text style={[styles.storeRegion, { color: colors.graphite }]}>{store.region}</Text>
-                <Text style={[styles.storeArrow, { color: colors.orange }]}>→ {t.book.buyNow}</Text>
-              </View>
-            ))}
-          </CollapseSection>
+        {/* Tab bar */}
+        <View style={[styles.tabBar, { borderColor: colors.border }]}>
+          <Pressable
+            onPress={() => setActiveTab("content")}
+            style={[styles.tabBtn, activeTab === "content" && { backgroundColor: colors.ink }]}
+          >
+            <Text style={[styles.tabBtnText, { color: activeTab === "content" ? colors.lime : colors.graphite }]}>
+              ◆ INTEL
+            </Text>
+          </Pressable>
+          <View style={[styles.tabDivider, { backgroundColor: colors.border }]} />
+          <Pressable
+            onPress={() => setActiveTab("notes")}
+            style={[styles.tabBtn, activeTab === "notes" && { backgroundColor: colors.ink }]}
+          >
+            <Text style={[styles.tabBtnText, { color: activeTab === "notes" ? colors.gold : colors.graphite }]}>
+              ★ NOTES{highlights.length > 0 ? ` (${highlights.length})` : ""}
+            </Text>
+          </Pressable>
         </View>
+
+        {/* ── CONTENT TAB ── */}
+        {activeTab === "content" && (
+          <View style={{ paddingHorizontal: 16 }}>
+            <View style={[styles.searchBar, { borderColor: colors.border }]}>
+              <Feather name="search" size={14} color={colors.graphite} />
+              <TextInput
+                value={search}
+                onChangeText={setSearch}
+                placeholder="SEARCH CHAPTERS..."
+                placeholderTextColor={colors.graphite}
+                style={[styles.searchInput, { color: colors.ink }]}
+                autoCapitalize="characters"
+                returnKeyType="search"
+              />
+              {search.length > 0 && (
+                <Pressable onPress={() => setSearch("")}>
+                  <Feather name="x" size={14} color={colors.graphite} />
+                </Pressable>
+              )}
+            </View>
+
+            {allHidden && (
+              <View style={[styles.noResults, { borderColor: colors.border }]}>
+                <Text style={[styles.noResultsText, { color: colors.graphite }]}>// NO MATCHING SECTIONS</Text>
+              </View>
+            )}
+
+            <CollapseSection
+              title={t.book.officialTitle}
+              tag={`◆ ${t.book.official}`}
+              highlighted={isHighlighted(t.book.officialTitle)}
+              onLongPress={() => handleHighlight(t.book.officialTitle, t.book.official)}
+              searchHidden={sectionHidden(search, t.book.officialTitle, t.book.official, "nvidia trap 5 trillion christensen official overview")}
+            >
+              <Text style={[styles.bodyText, { color: colors.ink }]}>{t.book.overviewBody1}</Text>
+              <View style={[styles.pullQuote, { borderLeftColor: colors.orange }]}>
+                <Text style={[styles.pullText, { color: colors.ink }]}>{t.book.overviewPullQuote}</Text>
+              </View>
+              <Text style={[styles.bodyText, { color: colors.ink }]}>{t.book.overviewBody2}</Text>
+              <Text style={[styles.bodyText, { color: colors.ink }]}>{t.book.overviewBody3}</Text>
+            </CollapseSection>
+
+            <CollapseSection
+              title={t.book.ironicTitle}
+              tag={`◆ ${t.book.ironic}`}
+              highlighted={isHighlighted(t.book.ironicTitle)}
+              onLongPress={() => handleHighlight(t.book.ironicTitle, t.book.ironic)}
+              searchHidden={sectionHidden(search, t.book.ironicTitle, t.book.ironic, "ironic anti overview satire 75% margin shoreditch")}
+            >
+              <Text style={[styles.ironicTag, { color: colors.lime }]}>{t.book.ironicSubtitle}</Text>
+              <Text style={[styles.bodyText, { color: colors.ink }]}>{t.book.ironicBody1}</Text>
+              <Text style={[styles.bodyText, { color: colors.ink }]}>{t.book.ironicBody2}</Text>
+              <View style={[styles.pullQuote, { borderLeftColor: colors.lime }]}>
+                <Text style={[styles.pullText, { color: colors.ink }]}>{t.book.ironicPullQuote}</Text>
+              </View>
+              <Text style={[styles.bodyText, { color: colors.ink }]}>{t.book.ironicBody3}</Text>
+            </CollapseSection>
+
+            <CollapseSection
+              title={t.book.briefingTitle}
+              tag={`◆ ${t.book.briefing}`}
+              highlighted={isHighlighted(t.book.briefingTitle)}
+              onLongPress={() => handleHighlight(t.book.briefingTitle, t.book.briefing)}
+              searchHidden={sectionHidden(search, t.book.briefingTitle, t.book.briefing, "briefing classification intelligence market risks investment")}
+            >
+              <View style={[styles.clsRow, { borderColor: colors.border }]}>
+                <Text style={[styles.clsText, { color: colors.orange }]}>{t.book.briefingCls}</Text>
+              </View>
+              {[
+                { label: t.book.briefingP1, body: t.book.briefingP1Body },
+                { label: t.book.briefingP2, body: t.book.briefingP2Body },
+                { label: t.book.briefingP3, body: t.book.briefingP3Body },
+              ].map((pt) => (
+                <View key={pt.label} style={[styles.briefingPoint, { borderLeftColor: colors.gold }]}>
+                  <Text style={[styles.briefingLabel, { color: colors.gold }]}>{pt.label}</Text>
+                  <Text style={[styles.briefingBody, { color: colors.ink }]}>{pt.body}</Text>
+                </View>
+              ))}
+            </CollapseSection>
+
+            <CollapseSection
+              title={t.book.disruptions}
+              tag={t.book.disruptionsTag}
+              highlighted={isHighlighted(t.book.disruptions)}
+              onLongPress={() => handleHighlight(t.book.disruptions, t.book.disruptionsTag)}
+              searchHidden={sectionHidden(search, t.book.disruptions, t.book.disruptionsTag, "cuda disruption workload hyperscaler asic inference edge biological")}
+            >
+              {disruptions.map((d) => (
+                <View key={d.num} style={[styles.crackCard, { borderColor: colors.border }]}>
+                  <Text style={[styles.crackNum, { color: colors.orange }]}>{t.book.disruptionLabel} {d.num}</Text>
+                  <Text style={[styles.crackTitle, { color: colors.ink }]}>{d.title}</Text>
+                  <Text style={[styles.crackBody, { color: colors.graphite }]}>{d.body}</Text>
+                  <View style={[styles.crackStat, { borderTopColor: colors.border }]}>
+                    <Text style={[styles.crackStatText, { color: colors.graphite }]}>{d.stat}</Text>
+                  </View>
+                </View>
+              ))}
+            </CollapseSection>
+
+            <CollapseSection
+              title={t.book.pillars}
+              tag={t.book.pillarsTag}
+              highlighted={isHighlighted(t.book.pillars)}
+              onLongPress={() => handleHighlight(t.book.pillars, t.book.pillarsTag)}
+              searchHidden={sectionHidden(search, t.book.pillars, t.book.pillarsTag, "depin brownfield sovereign identity human capital")}
+            >
+              {pillars.map((p) => (
+                <View key={p.num} style={[styles.pillarCard, { backgroundColor: colors.ink }]}>
+                  <View style={styles.pillarHeader}>
+                    <View style={[styles.pillarIcon, { borderColor: colors.lime }]}>
+                      <View style={[styles.pillarIconFill, { backgroundColor: colors.lime }]} />
+                    </View>
+                    <View style={[styles.pillarBadge, { borderColor: colors.lime }]}>
+                      <Text style={[styles.pillarBadgeText, { color: colors.lime }]}>{p.badge}</Text>
+                    </View>
+                  </View>
+                  <Text style={[styles.pillarTitle, { color: colors.cream }]}>{p.title}</Text>
+                  <Text style={[styles.pillarBody, { color: "#c4bca8" }]}>{p.body}</Text>
+                </View>
+              ))}
+            </CollapseSection>
+
+            <CollapseSection
+              title={t.book.sgTitle}
+              tag={`◆ ${t.book.studyGuide}`}
+              highlighted={isHighlighted(t.book.sgTitle)}
+              onLongPress={() => handleHighlight(t.book.sgTitle, t.book.studyGuide)}
+              searchHidden={sectionHidden(search, t.book.sgTitle, t.book.studyGuide, "study guide questions exam hbm training inference")}
+            >
+              <Text style={[styles.sgNote, { color: colors.orange }]}>{t.book.sgNote}</Text>
+              {studyQA.map((item, i) => (
+                <View key={i} style={[styles.sgCard, { borderColor: colors.border }]}>
+                  <Text style={[styles.sgQ, { color: colors.ink }]}>Q{i + 1}. {item.q}</Text>
+                  <View style={[styles.sgDivider, { backgroundColor: colors.orange }]} />
+                  <Text style={[styles.sgA, { color: colors.graphite }]}>{item.a}</Text>
+                </View>
+              ))}
+            </CollapseSection>
+
+            <CollapseSection
+              title={t.settings.bookLinks}
+              tag={t.book.purchaseTag}
+              highlighted={isHighlighted(t.settings.bookLinks)}
+              onLongPress={() => handleHighlight(t.settings.bookLinks, t.book.purchaseTag)}
+              searchHidden={sectionHidden(search, t.settings.bookLinks, t.book.purchaseTag, "buy purchase amazon apple kobo bookshop store thalia smashwords")}
+            >
+              {ALL_STORES.map((store) => (
+                <Pressable
+                  key={store.name}
+                  onPress={() => Linking.openURL(store.url)}
+                  style={({ pressed }) => [
+                    styles.storeCard,
+                    { borderColor: colors.border, backgroundColor: pressed ? colors.ink : colors.cream },
+                  ]}
+                >
+                  {({ pressed }) => (
+                    <>
+                      <Text style={[styles.storeName, { color: pressed ? colors.cream : colors.ink }]}>{store.name}</Text>
+                      <Text style={[styles.storeRegion, { color: pressed ? "#c4bca8" : colors.graphite }]}>{store.region}</Text>
+                      <Text style={[styles.storeArrow, { color: colors.orange }]}>→ {t.book.buyNow}</Text>
+                    </>
+                  )}
+                </Pressable>
+              ))}
+            </CollapseSection>
+
+            <View style={[styles.holdHint, { borderColor: colors.border }]}>
+              <Feather name="bookmark" size={11} color={colors.graphite} />
+              <Text style={[styles.holdHintText, { color: colors.graphite }]}>  HOLD SECTION HEADER TO SAVE TO NOTES</Text>
+            </View>
+          </View>
+        )}
+
+        {/* ── MY NOTES TAB ── */}
+        {activeTab === "notes" && (
+          <View style={{ paddingHorizontal: 16 }}>
+            {highlights.length === 0 ? (
+              <View style={[styles.emptyNotes, { borderColor: colors.border }]}>
+                <Feather name="bookmark" size={32} color={colors.graphite} style={{ marginBottom: 16 }} />
+                <Text style={[styles.emptyNotesTitle, { color: colors.ink }]}>NO HIGHLIGHTS YET</Text>
+                <Text style={[styles.emptyNotesBody, { color: colors.graphite }]}>
+                  Switch to INTEL tab and hold any section header for 0.6s to save it here.
+                </Text>
+              </View>
+            ) : (
+              <>
+                <Text style={[styles.notesCount, { color: colors.graphite }]}>
+                  {highlights.length} SAVED SECTION{highlights.length !== 1 ? "S" : ""}
+                </Text>
+                {highlights.map((h) => (
+                  <View key={h.id} style={[styles.noteCard, { borderColor: colors.gold }]}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.noteTag, { color: colors.orange }]}>{h.tag}</Text>
+                      <Text style={[styles.noteSection, { color: colors.ink }]}>{h.section}</Text>
+                      <Text style={[styles.noteDate, { color: colors.graphite }]}>
+                        {new Date(h.savedAt).toLocaleDateString()}
+                      </Text>
+                    </View>
+                    <Pressable
+                      onPress={() => removeHighlight(h.id)}
+                      style={({ pressed }) => [
+                        styles.noteDelete,
+                        { backgroundColor: pressed ? "#ef4444" : "transparent" },
+                      ]}
+                    >
+                      {({ pressed }) => (
+                        <Feather name="trash-2" size={16} color={pressed ? "#fff" : "#ef4444"} />
+                      )}
+                    </Pressable>
+                  </View>
+                ))}
+              </>
+            )}
+          </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -187,17 +402,28 @@ export default function BookScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   pageHeader: { paddingHorizontal: 20, marginBottom: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  hero: { paddingHorizontal: 20, paddingBottom: 20, borderBottomWidth: 1, borderColor: "#181818", marginBottom: 16 },
+  hero: { paddingHorizontal: 20, paddingBottom: 20, borderBottomWidth: 1, borderColor: "#181818", marginBottom: 0 },
   tag: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 2, textTransform: "uppercase" },
   heroTitle: { fontFamily: "Inter_700Bold", fontSize: 40, lineHeight: 40, letterSpacing: -1, textTransform: "uppercase", marginBottom: 12 },
-  heroSubtitle: { fontFamily: "Inter_400Regular", fontSize: 12, lineHeight: 18, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 16 },
+  heroSubtitle: { fontFamily: "Inter_400Regular", fontSize: 12, lineHeight: 18, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 10 },
+  appendixNote: { borderWidth: 1, padding: 8, marginBottom: 12 },
+  appendixLabel: { fontFamily: "Inter_700Bold", fontSize: 8, letterSpacing: 1.5, textTransform: "uppercase" },
   metaRow: { flexDirection: "row", gap: 20, borderTopWidth: 1, paddingTop: 12 },
   metaItem: { fontFamily: "Inter_400Regular", fontSize: 10, letterSpacing: 0.8, textTransform: "uppercase" },
-  section: { borderTopWidth: 1, marginBottom: 0 },
+  tabBar: { flexDirection: "row", borderTopWidth: 1, borderBottomWidth: 1 },
+  tabBtn: { flex: 1, paddingVertical: 13, alignItems: "center" },
+  tabBtnText: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 2, textTransform: "uppercase" },
+  tabDivider: { width: 1 },
+  searchBar: { flexDirection: "row", alignItems: "center", borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, marginTop: 12, marginBottom: 4, gap: 8 },
+  searchInput: { flex: 1, fontFamily: "Inter_700Bold", fontSize: 11, letterSpacing: 1.5, padding: 0 },
+  noResults: { borderWidth: 1, padding: 20, margin: 8, alignItems: "center" },
+  noResultsText: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 2, textTransform: "uppercase" },
+  section: { borderTopWidth: 1 },
   sectionHeader: { flexDirection: "row", alignItems: "center", paddingVertical: 16, gap: 12 },
-  sectionTag: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 4 },
+  sectionTag: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 1.5, textTransform: "uppercase" },
   sectionTitle: { fontFamily: "Inter_700Bold", fontSize: 16, letterSpacing: -0.3 },
   sectionContent: { paddingBottom: 20, gap: 12 },
+  highlightDot: { width: 7, height: 7, borderRadius: 3.5 },
   bodyText: { fontFamily: "Inter_400Regular", fontSize: 14, lineHeight: 22, marginBottom: 4 },
   pullQuote: { borderLeftWidth: 4, paddingLeft: 16, marginVertical: 12 },
   pullText: { fontFamily: "Inter_700Bold", fontSize: 15, lineHeight: 22, fontStyle: "italic" },
@@ -227,7 +453,18 @@ const styles = StyleSheet.create({
   sgDivider: { height: 2, width: 24, marginBottom: 10 },
   sgA: { fontFamily: "Inter_400Regular", fontSize: 12, lineHeight: 18 },
   storeCard: { borderWidth: 1, padding: 16, marginBottom: 8 },
-  storeName: { fontFamily: "Inter_700Bold", fontSize: 18, letterSpacing: -0.3, marginBottom: 4 },
+  storeName: { fontFamily: "Inter_700Bold", fontSize: 16, letterSpacing: -0.3, marginBottom: 4 },
   storeRegion: { fontFamily: "Inter_400Regular", fontSize: 10, letterSpacing: 1, textTransform: "uppercase", marginBottom: 12 },
   storeArrow: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 1.5, textTransform: "uppercase" },
+  holdHint: { borderWidth: 1, borderStyle: "dashed", padding: 12, marginTop: 8, marginBottom: 8, flexDirection: "row", alignItems: "center" },
+  holdHintText: { fontFamily: "Inter_400Regular", fontSize: 9, letterSpacing: 1, textTransform: "uppercase" },
+  emptyNotes: { borderWidth: 1, padding: 40, marginTop: 16, alignItems: "center" },
+  emptyNotesTitle: { fontFamily: "Inter_700Bold", fontSize: 14, letterSpacing: 2, textTransform: "uppercase", marginBottom: 12 },
+  emptyNotesBody: { fontFamily: "Inter_400Regular", fontSize: 12, lineHeight: 18, textAlign: "center" },
+  notesCount: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 2, textTransform: "uppercase", paddingVertical: 12, paddingHorizontal: 4 },
+  noteCard: { borderWidth: 2, padding: 16, marginBottom: 8, flexDirection: "row", alignItems: "center" },
+  noteTag: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 6 },
+  noteSection: { fontFamily: "Inter_700Bold", fontSize: 15, letterSpacing: -0.3, marginBottom: 6 },
+  noteDate: { fontFamily: "Inter_400Regular", fontSize: 9, letterSpacing: 0.8, textTransform: "uppercase" },
+  noteDelete: { padding: 10, borderRadius: 4 },
 });

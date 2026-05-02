@@ -1,18 +1,27 @@
 import React, { useEffect, useRef } from "react";
 import { Animated, StyleSheet, View } from "react-native";
+import { useAccessibility } from "@/context/AccessibilityContext";
 
 export function ScanlineOverlay() {
+  const { reducedGlitch } = useAccessibility();
   const opacity = useRef(new Animated.Value(0.03)).current;
 
   useEffect(() => {
+    if (reducedGlitch) {
+      opacity.setValue(0.01);
+      return;
+    }
     const pulse = Animated.sequence([
       Animated.timing(opacity, { toValue: 0.06, duration: 2000, useNativeDriver: true }),
       Animated.timing(opacity, { toValue: 0.02, duration: 2000, useNativeDriver: true }),
     ]);
-    Animated.loop(pulse).start();
-  }, [opacity]);
+    const loop = Animated.loop(pulse);
+    loop.start();
+    return () => loop.stop();
+  }, [opacity, reducedGlitch]);
 
-  const lines = Array.from({ length: 120 }, (_, i) => i);
+  const lineCount = reducedGlitch ? 30 : 120;
+  const lines = Array.from({ length: lineCount }, (_, i) => i);
 
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { opacity, pointerEvents: "none" }]}>
@@ -21,7 +30,7 @@ export function ScanlineOverlay() {
           key={i}
           style={{
             position: "absolute",
-            top: i * 8,
+            top: reducedGlitch ? i * 26 : i * 8,
             left: 0,
             right: 0,
             height: 1,

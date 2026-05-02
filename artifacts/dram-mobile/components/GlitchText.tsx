@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TextStyle } from "react-native";
+import { useAccessibility } from "@/context/AccessibilityContext";
 
 const GLITCH_CHARS = "!<>-_\\/[]{}—=+*^?#ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
@@ -24,20 +25,20 @@ interface GlitchTextProps {
 }
 
 export function GlitchText({ text, style, animate = true, speed = 40 }: GlitchTextProps) {
+  const { reducedGlitch } = useAccessibility();
   const [displayed, setDisplayed] = useState(text);
   const frameRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const progressRef = useRef(0);
   const iterationRef = useRef(0);
 
   useEffect(() => {
-    if (!animate) {
+    if (!animate || reducedGlitch) {
       setDisplayed(text);
       return;
     }
 
     progressRef.current = 0;
     iterationRef.current = 0;
-
     const totalFrames = 30;
 
     frameRef.current = setInterval(() => {
@@ -54,16 +55,22 @@ export function GlitchText({ text, style, animate = true, speed = 40 }: GlitchTe
     return () => {
       if (frameRef.current) clearInterval(frameRef.current);
     };
-  }, [text, animate, speed]);
+  }, [text, animate, speed, reducedGlitch]);
 
   return <Text style={style}>{displayed}</Text>;
 }
 
 export function GlitchLoop({ text, style }: { text: string; style?: TextStyle | TextStyle[] }) {
+  const { reducedGlitch } = useAccessibility();
   const [displayed, setDisplayed] = useState(text);
   const frameRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
+    if (reducedGlitch) {
+      setDisplayed(text);
+      return;
+    }
+
     let phase = 0;
     let glitching = false;
 
@@ -86,7 +93,7 @@ export function GlitchLoop({ text, style }: { text: string; style?: TextStyle | 
     return () => {
       if (frameRef.current) clearInterval(frameRef.current);
     };
-  }, [text]);
+  }, [text, reducedGlitch]);
 
   return <Text style={style}>{displayed}</Text>;
 }

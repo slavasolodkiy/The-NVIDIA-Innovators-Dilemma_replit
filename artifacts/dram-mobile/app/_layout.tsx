@@ -15,6 +15,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { AccessibilityProvider } from "@/context/AccessibilityContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -59,9 +60,11 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <GestureHandlerRootView style={{ flex: 1 }}>
             <KeyboardProvider>
-              <LanguageProvider>
-                <RootLayoutNav />
-              </LanguageProvider>
+              <AccessibilityProvider>
+                <LanguageProvider>
+                  <RootLayoutNav />
+                </LanguageProvider>
+              </AccessibilityProvider>
             </KeyboardProvider>
           </GestureHandlerRootView>
         </QueryClientProvider>

@@ -34,6 +34,7 @@ const ALL_STORES = [
   { name: "Thalia", region: "Germany", url: "https://www.thalia.de/shop/home/artikeldetails/A1079613287" },
   { name: "Smashwords", region: "Global", url: "https://www.smashwords.com/books/view/2022379" },
   { name: "Draft2Digital", region: "Global", url: "https://books2read.com/u/meWRNg" },
+  { name: "Fable", region: "Global", url: "https://fable.co/book/x-9798235142671" },
   { name: "DRAM.gold", region: "Official Website", url: "https://dram.gold" },
 ];
 

@@ -84,7 +84,7 @@ export default function SplashScreen() {
     <View style={[styles.root, { backgroundColor: colors.ink, paddingTop: topPad, paddingBottom: bottomPad }]}>
       <ScanlineOverlay />
 
-      <View style={styles.content}>
+      <View style={[styles.content, { zIndex: 1 }]}>
         <Animated.Text style={[styles.classTag, { color: colors.orange, opacity: lineOpacity }]}>
           {"// CLASSIFICATION: STRATEGIC · APRIL 2026"}
         </Animated.Text>
@@ -119,7 +119,7 @@ export default function SplashScreen() {
         </Animated.Text>
       </View>
 
-      <View style={[styles.footer, { borderTopColor: "#2a2a2a" }]}>
+      <View style={[styles.footer, { borderTopColor: "#2a2a2a", zIndex: 1 }]}>
         <Text style={[styles.footerText, { color: "#3a3a3a" }]}>
           {"SYS_REF: $ST_INCUMBENT  ///  STATUS: OPERATIONAL"}
         </Text>

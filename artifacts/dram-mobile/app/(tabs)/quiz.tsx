@@ -156,7 +156,7 @@ export default function QuizScreen() {
     return (
       <View style={[styles.root, { backgroundColor: colors.cream }]}>
         <ScanlineOverlay />
-        <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: topPad + 8, paddingBottom: bottomPad + 100 }} showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ zIndex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: topPad + 8, paddingBottom: bottomPad + 100 }} showsVerticalScrollIndicator={false}>
           <View style={[styles.startPageHeader]}>
             <Text style={[styles.tag, { color: colors.orange }]}>{t.quiz.tag}</Text>
             <LanguageToggle />
@@ -218,7 +218,7 @@ export default function QuizScreen() {
     return (
       <View style={[styles.root, { backgroundColor: colors.ink }]}>
         <ScanlineOverlay />
-        <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: topPad + 32, paddingBottom: bottomPad + 100, paddingHorizontal: 24 }} showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ zIndex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: topPad + 32, paddingBottom: bottomPad + 100, paddingHorizontal: 24 }} showsVerticalScrollIndicator={false}>
           <View style={styles.finishHeader}>
             <Text style={[styles.finishTag, { color: colors.orange }]}>{t.quiz.tag}</Text>
             <LanguageToggle />
@@ -296,7 +296,7 @@ export default function QuizScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: bottomPad + 120 }} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ zIndex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: bottomPad + 120 }} showsVerticalScrollIndicator={false}>
         <Animated.View style={{ transform: [{ translateX: shakeAnim }] }}>
           <Text style={[styles.questionText, { color: colors.ink }]}>{current?.question}</Text>
         </Animated.View>

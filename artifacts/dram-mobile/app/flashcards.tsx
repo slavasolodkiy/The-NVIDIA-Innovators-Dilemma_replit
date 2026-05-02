@@ -93,7 +93,7 @@ export default function FlashcardsScreen() {
     return (
       <View style={[styles.root, { backgroundColor: colors.ink }]}>
         <ScanlineOverlay />
-        <View style={[styles.center, { paddingTop: topPad, paddingBottom: bottomPad }]}>
+        <View style={[styles.center, { paddingTop: topPad, paddingBottom: bottomPad, zIndex: 1 }]}>
           <Text style={[styles.doneTag, { color: colors.orange }]}>{t.flashcards.tag}</Text>
           <GlitchText text={t.flashcards.done} style={[styles.doneTitle, { color: colors.cream }]} speed={20} />
           <Text style={[styles.doneCount, { color: colors.gold }]}>{flashcards.length}/{flashcards.length}</Text>
@@ -111,6 +111,7 @@ export default function FlashcardsScreen() {
   return (
     <View style={[styles.root, { backgroundColor: colors.cream }]}>
       <ScanlineOverlay />
+      <View style={{ flex: 1, zIndex: 1 }}>
       <View style={[styles.header, { paddingTop: topPad + 8, borderBottomColor: colors.border }]}>
         <Pressable onPress={() => router.back()} style={styles.backPress}>
           <Feather name="x" size={20} color={colors.ink} />
@@ -163,6 +164,7 @@ export default function FlashcardsScreen() {
           <Text style={[styles.nextBtnText, { color: colors.cream }]}>{t.common.next}</Text>
           <Feather name="arrow-right" size={16} color={colors.cream} />
         </Pressable>
+      </View>
       </View>
     </View>
   );

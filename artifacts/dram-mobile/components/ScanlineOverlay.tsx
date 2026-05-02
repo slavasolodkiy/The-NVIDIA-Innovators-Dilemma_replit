@@ -24,7 +24,7 @@ export function ScanlineOverlay() {
   const lines = Array.from({ length: lineCount }, (_, i) => i);
 
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, { opacity, pointerEvents: "none" }]}>
+    <Animated.View style={[StyleSheet.absoluteFill, { opacity, zIndex: 0, pointerEvents: "none" }]}>
       {lines.map((i) => (
         <View
           key={i}
@@ -44,7 +44,7 @@ export function ScanlineOverlay() {
 
 export function DotPattern() {
   return (
-    <View style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}>
+    <View style={[StyleSheet.absoluteFill, { zIndex: 0, pointerEvents: "none" }]}>
       {Array.from({ length: 40 }, (_, row) =>
         Array.from({ length: 20 }, (_, col) => (
           <View

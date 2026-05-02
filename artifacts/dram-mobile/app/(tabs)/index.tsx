@@ -131,7 +131,7 @@ export default function HomeScreen() {
     <View style={[styles.root, { backgroundColor: colors.cream }]}>
       <ScanlineOverlay />
       <ScrollView
-        style={{ flex: 1 }}
+        style={{ flex: 1, zIndex: 1 }}
         contentContainerStyle={{ paddingTop: topPad + 16, paddingBottom: bottomPad + 100 }}
         showsVerticalScrollIndicator={false}
       >

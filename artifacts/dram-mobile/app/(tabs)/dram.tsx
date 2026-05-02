@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import {
   Animated,
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -10,12 +11,15 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Linking } from "react-native";
+
 import { GlitchText, GlitchLoop } from "@/components/GlitchText";
 import { ScanlineOverlay } from "@/components/ScanlineOverlay";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { useLang } from "@/context/LanguageContext";
 import { languageOptions } from "@/constants/translations";
 import { useColors } from "@/hooks/useColors";
+
+const BOOK_COVER = require("@/assets/images/book-front.png") as number;
 
 function ResourceCard({ tag, title, desc, url, delay }: { tag: string; title: string; desc: string; url: string; delay: number }) {
   const colors = useColors();
@@ -61,8 +65,16 @@ export default function DramScreen() {
     { tag: t.dram.res2Tag, title: t.dram.res2Title, desc: t.dram.res2Desc, url: "https://dram.gold" },
     { tag: t.dram.res3Tag, title: t.dram.res3Title, desc: t.dram.res3Desc, url: "https://dram.gold" },
     { tag: t.dram.res4Tag, title: t.dram.res4Title, desc: t.dram.res4Desc, url: "https://dram.gold" },
-    { tag: t.dram.res5Tag, title: t.dram.res5Title, desc: t.dram.res5Desc, url: "https://twitter.com" },
-    { tag: t.dram.res6Tag, title: t.dram.res6Title, desc: t.dram.res6Desc, url: "https://linkedin.com" },
+    { tag: t.dram.res5Tag, title: t.dram.res5Title, desc: t.dram.res5Desc, url: "https://x.com/SlavaSolodkiy" },
+    { tag: t.dram.res6Tag, title: t.dram.res6Title, desc: t.dram.res6Desc, url: "https://linkedin.com/in/slavasolodkiy" },
+  ];
+
+  const explainers = [
+    { tag: t.dram.res7Tag, title: t.dram.res7Title, desc: t.dram.res7Desc, url: "https://www.slideshare.net/slideshow/the-nvidia-innovator-s-dilemma-ai-factories-the-compute-empire-and-the-disruption-that-comes-from-below/287288356" },
+    { tag: t.dram.res8Tag, title: t.dram.res8Title, desc: t.dram.res8Desc, url: "https://figshare.com/articles/book/The_Nvidia_Innovator_s_Dilemma/32133316" },
+    { tag: t.dram.res9Tag, title: t.dram.res9Title, desc: t.dram.res9Desc, url: "https://open.spotify.com/episode/624jFRaxTMb5D5Qe67rO3H" },
+    { tag: t.dram.res10Tag, title: t.dram.res10Title, desc: t.dram.res10Desc, url: "https://podcasts.apple.com/us/podcast/the-nvidia-innovators-dilemma/id1896016219" },
+    { tag: t.dram.res11Tag, title: t.dram.res11Title, desc: t.dram.res11Desc, url: "https://youtu.be/6w0B6gKvybI" },
   ];
 
   return (
@@ -79,8 +91,13 @@ export default function DramScreen() {
         </View>
 
         <View style={[styles.hero, { borderBottomColor: colors.border }]}>
-          <GlitchLoop text={t.dram.title} style={[styles.heroTitle, { color: colors.gold }]} />
-          <Text style={[styles.heroSubtitle, { color: colors.graphite }]}>{t.dram.subtitle}</Text>
+          <View style={styles.heroRow}>
+            <View style={{ flex: 1 }}>
+              <GlitchLoop text={t.dram.title} style={[styles.heroTitle, { color: colors.gold }]} />
+              <Text style={[styles.heroSubtitle, { color: colors.graphite }]}>{t.dram.subtitle}</Text>
+            </View>
+            <Image source={BOOK_COVER} style={styles.heroBookCover} resizeMode="contain" />
+          </View>
           <View style={[styles.metaRow, { borderTopColor: colors.border }]}>
             <Text style={[styles.metaItem, { color: colors.graphite }]}>{t.dram.metaBy} <Text style={{ color: colors.ink }}>SLAVA SOLODKIY</Text></Text>
             <Text style={[styles.metaItem, { color: colors.graphite }]}>{t.dram.metaRead} <Text style={{ color: colors.ink }}>{t.dram.metaReadTime}</Text></Text>
@@ -142,6 +159,13 @@ export default function DramScreen() {
         </View>
 
         <View style={[styles.resourcesSection, { borderTopColor: colors.border }]}>
+          <Text style={[styles.resourcesTitle, { color: colors.graphite }]}>{t.dram.explainersTitle}</Text>
+          {explainers.map((r, i) => (
+            <ResourceCard key={i} tag={r.tag} title={r.title} desc={r.desc} url={r.url} delay={i * 80} />
+          ))}
+        </View>
+
+        <View style={[styles.resourcesSection, { borderTopColor: colors.border }]}>
           <Text style={[styles.resourcesTitle, { color: colors.graphite }]}>{t.dram.resourcesTitle}</Text>
           {resources.map((r, i) => (
             <ResourceCard key={i} tag={r.tag} title={r.title} desc={r.desc} url={r.url} delay={i * 80} />
@@ -156,8 +180,10 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   pageHeader: { paddingHorizontal: 20, marginBottom: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   hero: { paddingHorizontal: 20, paddingBottom: 20, borderBottomWidth: 1, marginBottom: 0 },
+  heroRow: { flexDirection: "row", alignItems: "flex-start", gap: 12, marginBottom: 0 },
+  heroBookCover: { width: 100, height: 145, marginTop: 4 },
   tag: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 2, textTransform: "uppercase" },
-  heroTitle: { fontFamily: "Inter_700Bold", fontSize: 52, lineHeight: 52, letterSpacing: -1, textTransform: "uppercase", marginBottom: 12 },
+  heroTitle: { fontFamily: "Inter_700Bold", fontSize: 44, lineHeight: 44, letterSpacing: -1, textTransform: "uppercase", marginBottom: 12 },
   heroSubtitle: { fontFamily: "Inter_400Regular", fontSize: 12, lineHeight: 18, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 16 },
   metaRow: { flexDirection: "row", gap: 20, borderTopWidth: 1, paddingTop: 12 },
   metaItem: { fontFamily: "Inter_400Regular", fontSize: 10, letterSpacing: 0.8, textTransform: "uppercase" },

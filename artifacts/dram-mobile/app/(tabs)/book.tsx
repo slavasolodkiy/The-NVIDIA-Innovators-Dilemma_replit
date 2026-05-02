@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import {
   Alert,
+  Image,
   Linking,
   Platform,
   Pressable,
@@ -10,19 +11,23 @@ import {
   TextInput,
   View,
 } from "react-native";
+
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
-import { GlitchText } from "@/components/GlitchText";
 import { ScanlineOverlay } from "@/components/ScanlineOverlay";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { useLang } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
 import { useHighlights } from "@/hooks/useHighlights";
 
+const BOOK_LOGO = require("@/assets/images/book-logo.png") as number;
+
 const ALL_STORES = [
   { name: "Amazon US", region: "United States", url: "https://amazon.com/dp/B0GCZA70NY" },
+  { name: "Amazon UK", region: "United Kingdom", url: "https://amzn.to/4unQMzi" },
   { name: "Apple Books", region: "Apple Store", url: "https://books.apple.com/us/book/the-nvidia-innovators-dilemma/id6765670316" },
   { name: "Barnes & Noble", region: "United States", url: "https://www.barnesandnoble.com/w/the-nvidia-innovators-dilemma-slava-solodkiy/1150068107" },
+  { name: "eBay UK", region: "United Kingdom", url: "https://www.ebay.co.uk/itm/377152805299" },
   { name: "Kobo", region: "Global", url: "https://www.kobo.com/gb/en/ebook/the-nvidia-innovator-s-dilemma" },
   { name: "Everand", region: "Global", url: "https://www.everand.com/book/1033632193/The-Nvidia-Innovator-s-Dilemma" },
   { name: "Bookshop.org", region: "United States", url: "https://bookshop.org/p/books/the-nvidia-innovator-s-dilemma-slava-solodkiy/9c14452f225f0706" },
@@ -146,7 +151,7 @@ export default function BookScreen() {
         </View>
 
         <View style={styles.hero}>
-          <GlitchText text={t.book.title} style={[styles.heroTitle, { color: colors.ink }]} speed={25} />
+          <Image source={BOOK_LOGO} style={styles.bookLogo} resizeMode="contain" />
           <Text style={[styles.heroSubtitle, { color: colors.graphite }]}>{t.book.subtitle}</Text>
           <View style={[styles.appendixNote, { borderColor: colors.border }]}>
             <Text style={[styles.appendixLabel, { color: colors.lime }]}>{t.book.appendixBadge}</Text>
@@ -405,6 +410,7 @@ const styles = StyleSheet.create({
   hero: { paddingHorizontal: 20, paddingBottom: 20, borderBottomWidth: 1, borderColor: "#181818", marginBottom: 0 },
   tag: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 2, textTransform: "uppercase" },
   heroTitle: { fontFamily: "Inter_700Bold", fontSize: 40, lineHeight: 40, letterSpacing: -1, textTransform: "uppercase", marginBottom: 12 },
+  bookLogo: { width: "100%", height: 80, marginBottom: 12 },
   heroSubtitle: { fontFamily: "Inter_400Regular", fontSize: 12, lineHeight: 18, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 10 },
   appendixNote: { borderWidth: 1, padding: 8, marginBottom: 12 },
   appendixLabel: { fontFamily: "Inter_700Bold", fontSize: 8, letterSpacing: 1.5, textTransform: "uppercase" },

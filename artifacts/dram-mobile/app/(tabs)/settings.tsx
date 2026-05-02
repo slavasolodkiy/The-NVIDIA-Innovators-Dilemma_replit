@@ -25,8 +25,10 @@ const HIGHLIGHTS_KEY = "@dram_highlights_v1";
 
 const ALL_STORES = [
   { name: "Amazon US", region: "United States", url: "https://amazon.com/dp/B0GCZA70NY" },
+  { name: "Amazon UK", region: "United Kingdom", url: "https://amzn.to/4unQMzi" },
   { name: "Apple Books", region: "Apple Store", url: "https://books.apple.com/us/book/the-nvidia-innovators-dilemma/id6765670316" },
   { name: "Barnes & Noble", region: "United States", url: "https://www.barnesandnoble.com/w/the-nvidia-innovators-dilemma-slava-solodkiy/1150068107" },
+  { name: "eBay UK", region: "United Kingdom", url: "https://www.ebay.co.uk/itm/377152805299" },
   { name: "Kobo", region: "Global", url: "https://www.kobo.com/gb/en/ebook/the-nvidia-innovator-s-dilemma" },
   { name: "Everand", region: "Global", url: "https://www.everand.com/book/1033632193/The-Nvidia-Innovator-s-Dilemma" },
   { name: "Bookshop.org", region: "United States", url: "https://bookshop.org/p/books/the-nvidia-innovator-s-dilemma-slava-solodkiy/9c14452f225f0706" },
